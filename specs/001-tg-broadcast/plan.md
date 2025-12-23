@@ -19,6 +19,7 @@
 
 **Frontend Stack**:
 
+- **Runtime**: Node.js 20+ (LTS)
 - **Framework**: Vue 3 (Composition API)
 - **Language**: TypeScript
 - **UI Library**: shadcn/ui
@@ -26,17 +27,25 @@
 - **Routing**: Vue Router
 - **HTTP Client**: Axios
 - **Styling**: Tailwind CSS
+- **Code Quality**: ESLint (Vue 3 主流強烈建議規範)
+- **Code Formatting**: Prettier
+- **Form Validation**: Zod + Vee-validate
+- **Internationalization**: Vue I18n (預設正體中文，支援英文)
 
 **Backend Stack** (Phase 2):
 
+- **Runtime**: Node.js 20+ (LTS)
 - **Framework**: NestJS
 - **Language**: TypeScript
 - **Database**: PostgreSQL
 - **ORM**: Prisma
+- **Telegram Bot**: Telegraf + nestjs-telegraf (推薦) 或 Grammy
 - **Authentication**: JWT (JSON Web Tokens)
 - **API Documentation**: Swagger OpenAPI
 - **Testing**: Jest
 - **Deployment**: Docker
+- **Code Quality**: ESLint (NestJS 推薦規則)
+- **Code Formatting**: Prettier
 
 **Supplementary Technologies** (決定於 Phase 2 開發時):
 

@@ -7,7 +7,7 @@
 
 ### Required Software
 
-- **Node.js**: v18.x or later (LTS recommended)
+- **Node.js**: v20.x or later (LTS recommended)
 - **Package Manager**: pnpm (recommended) or npm
 - **Code Editor**: VS Code with recommended extensions
 - **Git**: Latest version
@@ -41,8 +41,8 @@ Or search in VS Code Extensions:
 # Install Node.js via nvm (recommended)
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
 source ~/.zshrc
-nvm install 18
-nvm use 18
+nvm install 20
+nvm use 20
 
 # Install pnpm
 npm install -g pnpm
@@ -62,8 +62,8 @@ npm install -g pnpm
 # Install via nvm
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
 source ~/.bashrc
-nvm install 18
-nvm use 18
+nvm install 20
+nvm use 20
 npm install -g pnpm
 ```
 
@@ -86,6 +86,7 @@ pnpm create vue@latest frontend
 # ✔ Add an End-to-End Testing Solution? No (we'll add Playwright later)
 # ✔ Add ESLint for code quality? Yes
 # ✔ Add Prettier for code formatting? Yes
+# ✔ Add DevTools 7+ support for debugging? Yes (if available)
 
 # Navigate to frontend
 cd frontend
@@ -116,6 +117,9 @@ pnpm add date-fns
 
 # Form validation with Zod (TypeScript-first schema validation)
 pnpm add zod vee-validate @vee-validate/zod
+
+# Internationalization (i18n)
+pnpm add vue-i18n@9
 ```
 
 ## Step 4: Configure Tailwind CSS
@@ -214,6 +218,7 @@ mkdir -p services/mock
 mkdir -p composables
 mkdir -p types
 mkdir -p utils
+mkdir -p i18n/locales
 
 # Create initial files
 touch services/api.ts
@@ -222,6 +227,9 @@ touch services/mock/data.ts
 touch services/mock/browser.ts
 touch types/models.ts
 touch types/api.ts
+touch i18n/index.ts
+touch i18n/locales/zh-TW.json
+touch i18n/locales/en-US.json
 ```
 
 Final structure:
@@ -258,7 +266,191 @@ frontend/
 └── tsconfig.json
 ```
 
-## Step 7: Setup Mock Service Worker (MSW)
+## Step 7: Setup Vue I18n (國際化)
+
+### Create i18n Configuration
+
+Create `src/i18n/index.ts`:
+
+```typescript
+import { createI18n } from 'vue-i18n'
+import zhTW from './locales/zh-TW.json'
+import enUS from './locales/en-US.json'
+
+const i18n = createI18n({
+  legacy: false, // 使用 Composition API 模式
+  locale: 'zh-TW', // 預設語系：正體中文
+  fallbackLocale: 'en-US', // 後備語系：英文
+  messages: {
+    'zh-TW': zhTW,
+    'en-US': enUS
+  },
+  globalInjection: true // 全域注入 $t
+})
+
+export default i18n
+```
+
+### Create Locale Files
+
+Create `src/i18n/locales/zh-TW.json`:
+
+```json
+{
+  "common": {
+    "submit": "提交",
+    "cancel": "取消",
+    "confirm": "確認",
+    "delete": "刪除",
+    "edit": "編輯",
+    "save": "儲存",
+    "search": "搜尋",
+    "loading": "載入中...",
+    "success": "成功",
+    "error": "錯誤"
+  },
+  "auth": {
+    "login": "登入",
+    "logout": "登出",
+    "username": "使用者名稱",
+    "password": "密碼",
+    "loginButton": "登入",
+    "loggingIn": "登入中...",
+    "loginSuccess": "登入成功",
+    "loginFailed": "登入失敗"
+  },
+  "broadcast": {
+    "title": "廣播訊息",
+    "message": "訊息內容",
+    "selectGroups": "選擇群組",
+    "send": "發送",
+    "sending": "發送中...",
+    "history": "歷史記錄"
+  },
+  "validation": {
+    "required": "此欄位為必填",
+    "minLength": "至少需要 {min} 個字元",
+    "maxLength": "最多 {max} 個字元",
+    "invalidFormat": "格式不正確"
+  }
+}
+```
+
+Create `src/i18n/locales/en-US.json`:
+
+```json
+{
+  "common": {
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "save": "Save",
+    "search": "Search",
+    "loading": "Loading...",
+    "success": "Success",
+    "error": "Error"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "username": "Username",
+    "password": "Password",
+    "loginButton": "Login",
+    "loggingIn": "Logging in...",
+    "loginSuccess": "Login successful",
+    "loginFailed": "Login failed"
+  },
+  "broadcast": {
+    "title": "Broadcast Message",
+    "message": "Message Content",
+    "selectGroups": "Select Groups",
+    "send": "Send",
+    "sending": "Sending...",
+    "history": "History"
+  },
+  "validation": {
+    "required": "This field is required",
+    "minLength": "Minimum {min} characters required",
+    "maxLength": "Maximum {max} characters",
+    "invalidFormat": "Invalid format"
+  }
+}
+```
+
+### Register i18n in Main App
+
+Update `src/main.ts`:
+
+```typescript
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import App from './App.vue'
+import router from './router'
+import i18n from './i18n'
+import './assets/main.css'
+
+async function enableMocking() {
+  if (import.meta.env.MODE === 'development') {
+    const { worker } = await import('./services/mock/browser')
+    return worker.start({
+      onUnhandledRequest: 'warn'
+    })
+  }
+}
+
+enableMocking().then(() => {
+  const app = createApp(App)
+  app.use(createPinia())
+  app.use(router)
+  app.use(i18n) // 註冊 i18n
+  app.mount('#app')
+})
+```
+
+### Create Language Switcher Component
+
+Create `src/components/layout/LanguageSwitcher.vue`:
+
+```vue
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+const { locale } = useI18n()
+
+const languages = [
+  { code: 'zh-TW', name: '繁體中文' },
+  { code: 'en-US', name: 'English' }
+]
+
+const switchLanguage = (lang: string) => {
+  locale.value = lang
+  localStorage.setItem('locale', lang)
+}
+</script>
+
+<template>
+  <div class="flex gap-2">
+    <button
+      v-for="lang in languages"
+      :key="lang.code"
+      type="button"
+      :class="[
+        'px-3 py-1 rounded text-sm transition-colors',
+        locale === lang.code
+          ? 'bg-blue-600 text-white'
+          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+      ]"
+      @click="switchLanguage(lang.code)"
+    >
+      {{ lang.name }}
+    </button>
+  </div>
+</template>
+```
+
+## Step 8: Setup Mock Service Worker (MSW)
 
 ### Initialize MSW
 
@@ -374,6 +566,8 @@ Add script to `package.json`:
 
 ## Step 9: Configure ESLint and Prettier
 
+### Prettier Configuration
+
 Create `.prettierrc`:
 
 ```json
@@ -382,28 +576,130 @@ Create `.prettierrc`:
   "singleQuote": true,
   "trailingComma": "es5",
   "printWidth": 100,
-  "tabWidth": 2
+  "tabWidth": 2,
+  "useTabs": false,
+  "arrowParens": "always",
+  "endOfLine": "lf"
 }
 ```
+
+Create `.prettierignore`:
+
+```text
+dist
+node_modules
+.nuxt
+.output
+.vite
+coverage
+public/mockServiceWorker.js
+*.min.js
+```
+
+### ESLint Configuration (Vue 主流建議規範)
 
 Create `.eslintrc.cjs`:
 
 ```javascript
+/* eslint-env node */
 module.exports = {
   root: true,
   extends: [
-    'plugin:vue/vue3-recommended',
+    'plugin:vue/vue3-strongly-recommended', // Vue 3 主流強烈建議規範
     'eslint:recommended',
-    '@vue/eslint-config-typescript',
-    '@vue/eslint-config-prettier'
+    '@vue/eslint-config-typescript/recommended',
+    '@vue/eslint-config-prettier/skip-formatting'
   ],
   parserOptions: {
-    ecmaVersion: 'latest'
+    ecmaVersion: 'latest',
+    sourceType: 'module'
   },
   rules: {
-    'vue/multi-word-component-names': 'off'
+    // ===== Vue 主流建議規則 =====
+    
+    // 組件命名
+    'vue/component-name-in-template-casing': ['error', 'PascalCase', {
+      registeredComponentsOnly: false
+    }],
+    'vue/component-options-name-casing': ['error', 'PascalCase'],
+    
+    // 組件定義順序 (主流最佳實踐)
+    'vue/component-api-style': ['error', ['script-setup']],
+    'vue/block-order': ['error', {
+      order: ['script', 'template', 'style']
+    }],
+    
+    // Props 與 Emits
+    'vue/require-prop-types': 'error',
+    'vue/require-default-prop': 'warn',
+    'vue/require-explicit-emits': 'error',
+    'vue/prop-name-casing': ['error', 'camelCase'],
+    
+    // 模板語法
+    'vue/no-v-html': 'warn',
+    'vue/v-on-event-hyphenation': ['error', 'always'],
+    'vue/attribute-hyphenation': ['error', 'always'],
+    'vue/no-unused-vars': 'error',
+    'vue/no-template-shadow': 'error',
+    
+    // Composition API 最佳實踐
+    'vue/no-ref-as-operand': 'error',
+    'vue/no-setup-props-destructure': 'error',
+    
+    // 可訪問性 (a11y)
+    'vue/html-button-has-type': 'error',
+    'vue/no-static-inline-styles': 'warn',
+    
+    // 允許單字組件名稱 (Login, Dashboard 等常見頁面)
+    'vue/multi-word-component-names': ['error', {
+      ignores: ['Login', 'Dashboard', 'Home', 'index']
+    }],
+    
+    // ===== TypeScript 主流建議規則 =====
+    
+    '@typescript-eslint/no-unused-vars': ['error', { 
+      argsIgnorePattern: '^_',
+      varsIgnorePattern: '^_',
+      caughtErrorsIgnorePattern: '^_'
+    }],
+    '@typescript-eslint/no-explicit-any': 'warn',
+    '@typescript-eslint/explicit-module-boundary-types': 'off',
+    '@typescript-eslint/no-non-null-assertion': 'warn',
+    '@typescript-eslint/consistent-type-imports': ['error', {
+      prefer: 'type-imports'
+    }],
+    
+    // ===== 一般主流建議規則 =====
+    
+    'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
+    'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
+    'prefer-const': 'error',
+    'no-var': 'error',
+    'object-shorthand': ['error', 'always'],
+    'prefer-template': 'error',
+    'prefer-arrow-callback': 'error',
+    'arrow-body-style': ['error', 'as-needed']
+  },
+  env: {
+    node: true,
+    browser: true,
+    es2022: true
   }
 }
+```
+
+Create `.eslintignore`:
+
+```text
+dist
+node_modules
+.nuxt
+.output
+.vite
+coverage
+public/mockServiceWorker.js
+*.config.js
+*.config.ts
 ```
 
 ## Step 10: Start Development Server
@@ -421,7 +717,7 @@ You should see:
 2. Console log: `[MSW] Mocking enabled.`
 3. No errors in console
 
-## Step 11: Create First Component
+## Step 12: Create First Component (with i18n)
 
 Create `src/views/LoginView.vue`:
 
@@ -430,18 +726,21 @@ Create `src/views/LoginView.vue`:
 import { useRouter } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
+import { useI18n } from 'vue-i18n'
 import { z } from 'zod'
 import axios from 'axios'
 import { ref } from 'vue'
+import LanguageSwitcher from '@/components/layout/LanguageSwitcher.vue'
 
 const router = useRouter()
+const { t } = useI18n()
 const isLoading = ref(false)
 
-// 定義驗證 schema
+// 定義驗證 schema (使用 i18n 錯誤訊息)
 const loginSchema = toTypedSchema(
   z.object({
-    username: z.string().min(3, '使用者名稱至少 3 字元'),
-    password: z.string().min(8, '密碼至少 8 字元')
+    username: z.string().min(3, t('validation.minLength', { min: 3 })),
+    password: z.string().min(8, t('validation.minLength', { min: 8 }))
   })
 )
 
@@ -456,10 +755,10 @@ const onSubmit = handleSubmit(async (values) => {
   isLoading.value = true
   try {
     const response = await axios.post('/api/auth/login', values)
-    console.log('Login success:', response.data)
+    console.log(t('auth.loginSuccess'), response.data)
     router.push('/dashboard')
   } catch (error) {
-    console.error('Login failed:', error)
+    console.error(t('auth.loginFailed'), error)
   } finally {
     isLoading.value = false
   }
@@ -469,10 +768,15 @@ const onSubmit = handleSubmit(async (values) => {
 <template>
   <div class="min-h-screen flex items-center justify-center bg-gray-100">
     <div class="bg-white p-8 rounded-lg shadow-md w-96">
-      <h1 class="text-2xl font-bold mb-6">Telegram Broadcast</h1>
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Telegram Broadcast</h1>
+        <language-switcher />
+      </div>
       <form @submit="onSubmit">
         <div class="mb-4">
-          <label class="block text-sm font-medium mb-2">使用者名稱</label>
+          <label class="block text-sm font-medium mb-2">
+            {{ t('auth.username') }}
+          </label>
           <input
             v-model="username"
             v-bind="usernameAttrs"
@@ -485,7 +789,9 @@ const onSubmit = handleSubmit(async (values) => {
           </p>
         </div>
         <div class="mb-6">
-          <label class="block text-sm font-medium mb-2">密碼</label>
+          <label class="block text-sm font-medium mb-2">
+            {{ t('auth.password') }}
+          </label>
           <input
             v-model="password"
             v-bind="passwordAttrs"
@@ -502,7 +808,7 @@ const onSubmit = handleSubmit(async (values) => {
           :disabled="isLoading"
           class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
         >
-          {{ isLoading ? '登入中...' : '登入' }}
+          {{ isLoading ? t('auth.loggingIn') : t('auth.loginButton') }}
         </button>
       </form>
     </div>
@@ -539,13 +845,18 @@ export default router
 
 Before proceeding, verify:
 
+- [ ] Node.js 版本為 20.x+ (`node -v`)
+- [ ] pnpm 已安裝 (`pnpm -v`)
 - [ ] `pnpm dev` starts without errors
 - [ ] Browser console shows `[MSW] Mocking enabled`
 - [ ] Login page displays at `http://localhost:5173`
 - [ ] Clicking login button calls mock API (check Network tab)
 - [ ] TypeScript strict mode enabled (no `any` types)
-- [ ] ESLint and Prettier configured
+- [ ] ESLint 無錯誤 (`pnpm lint`)
+- [ ] Prettier 正確格式化 (`pnpm format`)
 - [ ] Tailwind CSS working (styles applied)
+- [ ] i18n 語系切換功能正常 (繁體中文 ⇄ English)
+- [ ] 驗證錯誤訊息依語系正確顯示
 
 ## Common Issues and Solutions
 
@@ -601,7 +912,8 @@ pnpm lint             # Ensure no lint errors
 
 如遇到問題,請檢查:
 
-1. Node.js 版本是否為 18.x+
+1. Node.js 版本是否為 20.x+ (`node -v`)
 2. 所有套件是否正確安裝 (`pnpm install`)
 3. OpenAPI spec 是否最新 (`pnpm gen:types`)
 4. MSW service worker 是否正確初始化
+5. ESLint 與 Prettier 設定檔是否正確

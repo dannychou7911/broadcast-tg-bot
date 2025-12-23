@@ -412,7 +412,367 @@ npx openapi-typescript specs/001-tg-broadcast/contracts/api.yaml -o src/types/ap
 3. MSW 根據 spec 產生 mock handlers
 4. Phase 2: 後端根據 spec 實作真實 API
 
-## 6. Frontend Testing Strategy
+## 6. Telegram Bot API Integration (Phase 2 Backend)
+
+### Telegram Bot 套件選擇
+
+#### Option A: Telegraf + nestjs-telegraf (推薦)
+
+**優點**:
+- 最成熟穩定的 Telegram Bot 框架
+- 完整的 NestJS 整合套件 (`nestjs-telegraf`)
+- 豐富的中介軟體生態系統
+- 社群活躍,文件完整
+- 支援 Webhook 與 Long Polling
+
+**缺點**:
+- 非 TypeScript-first (但有良好的型別定義)
+
+**安裝**:
+```bash
+npm install telegraf nestjs-telegraf
+```
+
+**實作範例** (Phase 2):
+
+```typescript
+// src/modules/telegram/telegram.module.ts
+import { Module } from '@nestjs/common'
+import { TelegrafModule } from 'nestjs-telegraf'
+import { TelegramService } from './telegram.service'
+
+@Module({
+  imports: [
+    TelegrafModule.forRootAsync({
+      useFactory: () => ({
+        token: process.env.TELEGRAM_BOT_TOKEN,
+        middlewares: [],
+        include: [TelegramModule]
+      })
+    })
+  ],
+  providers: [TelegramService],
+  exports: [TelegramService]
+})
+export class TelegramModule {}
+```
+
+```typescript
+// src/modules/telegram/telegram.service.ts
+import { Injectable } from '@nestjs/common'
+import { InjectBot } from 'nestjs-telegraf'
+import { Telegraf, Context } from 'telegraf'
+import type { SendBroadcastDto } from '../broadcasts/dto'
+
+@Injectable()
+export class TelegramService {
+  constructor(@InjectBot() private readonly bot: Telegraf<Context>) {}
+
+  /**
+   * 發送訊息到指定群組
+   * 實作 FR-007: 批次發送訊息
+   */
+  async sendMessage(chatId: string, message: string, options?: {
+    parseMode?: 'Markdown' | 'HTML'
+    attachments?: Array<{ type: string; url: string }>
+  }): Promise<{ success: boolean; messageId?: number; error?: string }> {
+    try {
+      // 處理附件
+      if (options?.attachments && options.attachments.length > 0) {
+        // 發送媒體群組 (圖片/影片)
+        const mediaGroup = options.attachments.map(att => ({
+          type: att.type as 'photo' | 'video' | 'document',
+          media: att.url
+        }))
+        
+        await this.bot.telegram.sendMediaGroup(chatId, mediaGroup)
+      }
+
+      // 發送文字訊息
+      const result = await this.bot.telegram.sendMessage(chatId, message, {
+        parse_mode: options?.parseMode
+      })
+
+      return {
+        success: true,
+        messageId: result.message_id
+      }
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      }
+    }
+  }
+
+  /**
+   * 獲取 Bot 所在的群組列表
+   * 實作 FR-002: 自動同步群組
+   */
+  async getMyChats(): Promise<Array<{
+    id: string
+    name: string
+    memberCount: number
+  }>> {
+    // Telegram Bot API 不直接提供獲取所有群組的方法
+    // 需要配合 Database 記錄 Bot 被加入的群組
+    // 或使用 getUpdates 監聽 my_chat_member 事件
+    
+    // 此處返回從 Database 獲取的群組列表
+    return []
+  }
+
+  /**
+   * 檢查 Bot 是否在指定群組中
+   */
+  async isBotInChat(chatId: string): Promise<boolean> {
+    try {
+      const chat = await this.bot.telegram.getChat(chatId)
+      return chat !== null
+    } catch (error) {
+      return false
+    }
+  }
+
+  /**
+   * 處理 Rate Limits (符合 FR-007)
+   * Telegram Bot API 限制:
+   * - 每秒最多 30 個訊息到不同群組
+   * - 同一群組每分鐘最多 20 個訊息
+   */
+  async sendBroadcast(broadcast: SendBroadcastDto): Promise<{
+    totalGroups: number
+    successCount: number
+    failedGroups: Array<{ groupId: string; error: string }>
+  }> {
+    const results = {
+      totalGroups: broadcast.groupIds.length,
+      successCount: 0,
+      failedGroups: []
+    }
+
+    // 使用 BullMQ Queue 處理批次發送,避免超過 rate limits
+    for (const groupId of broadcast.groupIds) {
+      const result = await this.sendMessage(
+        groupId,
+        broadcast.content,
+        { parseMode: broadcast.parseMode, attachments: broadcast.attachments }
+      )
+
+      if (result.success) {
+        results.successCount++
+      } else {
+        results.failedGroups.push({
+          groupId,
+          error: result.error
+        })
+      }
+
+      // 延遲 40ms,確保不超過每秒 30 個訊息的限制
+      await new Promise(resolve => setTimeout(resolve, 40))
+    }
+
+    return results
+  }
+}
+```
+
+#### Option B: Grammy (TypeScript-first 替代方案)
+
+**優點**:
+- 100% TypeScript,型別安全更好
+- 現代化 API 設計
+- 效能優異
+- 內建 rate limiting 處理
+
+**缺點**:
+- 較新,社群相對較小
+- NestJS 整合需自行實作
+
+**安裝**:
+```bash
+npm install grammy
+```
+
+**實作範例**:
+
+```typescript
+import { Bot } from 'grammy'
+
+const bot = new Bot(process.env.TELEGRAM_BOT_TOKEN)
+
+// 型別安全的訊息發送
+await bot.api.sendMessage(chatId, message, {
+  parse_mode: 'Markdown'
+})
+```
+
+### Telegram Bot API 關鍵功能
+
+#### 1. 群組管理
+
+```typescript
+// 監聽 Bot 被加入群組事件
+bot.on('my_chat_member', async (ctx) => {
+  const status = ctx.myChatMember.new_chat_member.status
+  
+  if (status === 'member' || status === 'administrator') {
+    // Bot 被加入群組,儲存到 Database
+    const chat = await ctx.getChat()
+    // 儲存 chat.id, chat.title, chat.type
+  } else if (status === 'left' || status === 'kicked') {
+    // Bot 被移除,更新 Database 標記為 inactive
+  }
+})
+```
+
+#### 2. 訊息格式支援
+
+```typescript
+// Markdown 格式 (FR-004)
+await bot.telegram.sendMessage(chatId, `
+*粗體文字*
+_斜體文字_
+[連結](https://example.com)
+\`程式碼\`
+`, { parse_mode: 'Markdown' })
+
+// HTML 格式
+await bot.telegram.sendMessage(chatId, `
+<b>粗體</b>
+<i>斜體</i>
+<a href="https://example.com">連結</a>
+<code>程式碼</code>
+`, { parse_mode: 'HTML' })
+```
+
+#### 3. 附件發送 (FR-017)
+
+```typescript
+// 單一圖片
+await bot.telegram.sendPhoto(chatId, {
+  source: '/path/to/image.jpg'
+})
+
+// 媒體群組 (多個附件)
+await bot.telegram.sendMediaGroup(chatId, [
+  { type: 'photo', media: 'https://example.com/image1.jpg' },
+  { type: 'photo', media: 'https://example.com/image2.jpg' },
+  { type: 'document', media: 'https://example.com/file.pdf' }
+])
+```
+
+#### 4. Rate Limiting 處理
+
+**Telegram API 限制**:
+- 每秒最多 30 個訊息 (不同群組)
+- 同一群組每分鐘最多 20 個訊息
+- 同一群組每秒最多 1 個訊息
+
+**實作策略** (配合 BullMQ):
+
+```typescript
+// 使用 BullMQ Queue 管理發送速率
+import { Queue, Worker } from 'bullmq'
+
+const broadcastQueue = new Queue('telegram-broadcast', {
+  connection: redisConnection
+})
+
+// 加入發送任務
+await broadcastQueue.add('send-message', {
+  chatId,
+  message,
+  options
+}, {
+  attempts: 3,
+  backoff: {
+    type: 'exponential',
+    delay: 2000
+  }
+})
+
+// Worker 處理發送,自動控制速率
+const worker = new Worker('telegram-broadcast', async (job) => {
+  const { chatId, message, options } = job.data
+  return await telegramService.sendMessage(chatId, message, options)
+}, {
+  connection: redisConnection,
+  limiter: {
+    max: 25,  // 每個時間窗口最多 25 個任務
+    duration: 1000  // 1 秒
+  }
+})
+```
+
+### Telegram Bot 環境設定
+
+```bash
+# .env
+TELEGRAM_BOT_TOKEN=1234567890:ABCdefGHIjklMNOpqrsTUVwxyz
+TELEGRAM_WEBHOOK_URL=https://yourdomain.com/telegram/webhook  # Production
+TELEGRAM_USE_WEBHOOK=false  # Development 使用 Long Polling
+```
+
+### 測試策略
+
+```typescript
+// telegram.service.spec.ts
+import { Test } from '@nestjs/testing'
+import { TelegramService } from './telegram.service'
+import { Telegraf } from 'telegraf'
+
+describe('TelegramService', () => {
+  let service: TelegramService
+  let mockBot: jest.Mocked<Telegraf>
+
+  beforeEach(async () => {
+    mockBot = {
+      telegram: {
+        sendMessage: jest.fn().mockResolvedValue({ message_id: 123 }),
+        sendMediaGroup: jest.fn()
+      }
+    } as any
+
+    const module = await Test.createTestingModule({
+      providers: [
+        TelegramService,
+        { provide: 'TELEGRAF_BOT', useValue: mockBot }
+      ]
+    }).compile()
+
+    service = module.get(TelegramService)
+  })
+
+  it('should send message successfully', async () => {
+    const result = await service.sendMessage('-1001234567890', 'Test message')
+    
+    expect(result.success).toBe(true)
+    expect(result.messageId).toBe(123)
+    expect(mockBot.telegram.sendMessage).toHaveBeenCalledWith(
+      '-1001234567890',
+      'Test message',
+      expect.any(Object)
+    )
+  })
+})
+```
+
+### 決策建議
+
+**推薦使用 Telegraf + nestjs-telegraf**,原因:
+1. ✅ 成熟穩定,生產環境驗證
+2. ✅ NestJS 原生整合良好
+3. ✅ 豐富的中介軟體與插件
+4. ✅ 完整的文件與社群支援
+5. ✅ 符合本專案所有 Telegram 相關需求 (FR-001 到 FR-017)
+
+**Grammy 適用情境**:
+- 團隊偏好 100% TypeScript
+- 需要更現代化的 API
+- 願意自行實作 NestJS 整合
+
+## 7. Frontend Testing Strategy
 
 ### Testing Tools
 
@@ -461,9 +821,9 @@ describe('BroadcastForm', () => {
 ### Required Tools
 
 ```bash
-# Node.js 18+ (LTS)
-nvm install 18
-nvm use 18
+# Node.js 20+ (LTS)
+nvm install 20
+nvm use 20
 
 # Package Manager
 npm install -g pnpm  # 推薦使用 pnpm (比 npm 快)
