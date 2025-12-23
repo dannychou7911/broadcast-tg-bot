@@ -1,0 +1,1220 @@
+openapi: 3.0.0
+info:
+  title: Telegram Broadcast System API
+  description: |
+    REST API for Telegram group broadcast system.
+    Supports authentication, group management, category management, broadcast operations, and draft management.
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://localhost:3000/api
+    description: Development server
+  - url: https://api.broadcast.example.com/api
+    description: Production server
+
+tags:
+  - name: Auth
+    description: Authentication and user management
+  - name: Groups
+    description: Telegram group management
+  - name: Categories
+    description: Group category management
+  - name: Broadcasts
+    description: Broadcast operations and history
+  - name: Drafts
+    description: Draft message management
+  - name: Users
+    description: User administration (Admin only)
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # ===== Core Entities =====
+    
+    Group:
+      type: object
+      required:
+        - id
+        - name
+        - memberCount
+        - joinedAt
+        - lastUpdatedAt
+        - isActive
+        - categoryIds
+      properties:
+        id:
+          type: string
+          description: Telegram chat ID
+          example: "-1001234567890"
+        name:
+          type: string
+          description: Group display name
+          example: "Customer Support TW"
+        memberCount:
+          type: integer
+          description: Number of group members
+          example: 156
+        joinedAt:
+          type: string
+          format: date-time
+          description: When bot joined the group
+        lastUpdatedAt:
+          type: string
+          format: date-time
+          description: Last group info update time
+        isActive:
+          type: boolean
+          description: Whether bot is still in the group
+          example: true
+        categoryIds:
+          type: array
+          items:
+            type: string
+          description: IDs of categories this group belongs to
+          example: ["cat-1", "cat-2"]
+        avatarUrl:
+          type: string
+          format: uri
+          description: Group avatar URL
+        description:
+          type: string
+          description: Group description
+
+    Category:
+      type: object
+      required:
+        - id
+        - name
+        - createdBy
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          example: "cat-1"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: "VIP Customers"
+        createdBy:
+          type: string
+          description: User ID who created this category
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        color:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+          description: Hex color for UI display
+          example: "#3B82F6"
+        description:
+          type: string
+
+    Attachment:
+      type: object
+      required:
+        - id
+        - type
+        - filename
+        - size
+        - url
+        - mimeType
+        - uploadedAt
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [image, document, video]
+        filename:
+          type: string
+          example: "announcement.pdf"
+        size:
+          type: integer
+          description: File size in bytes
+          example: 1048576
+        url:
+          type: string
+          description: File URL or Base64 data URL
+        mimeType:
+          type: string
+          example: "application/pdf"
+        uploadedAt:
+          type: string
+          format: date-time
+
+    GroupSendResult:
+      type: object
+      required:
+        - groupId
+        - groupName
+        - status
+      properties:
+        groupId:
+          type: string
+        groupName:
+          type: string
+        status:
+          type: string
+          enum: [pending, sending, success, failed]
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+        errorMessage:
+          type: string
+          description: Error message if status is 'failed'
+        telegramMessageId:
+          type: integer
+          description: Telegram message ID if sent successfully
+
+    BroadcastRecord:
+      type: object
+      required:
+        - id
+        - senderId
+        - senderName
+        - sentAt
+        - messageSnapshot
+        - totalGroups
+        - successCount
+        - failedCount
+        - results
+        - overallStatus
+        - createdAt
+      properties:
+        id:
+          type: string
+        senderId:
+          type: string
+        senderName:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+        messageSnapshot:
+          type: object
+          properties:
+            content:
+              type: string
+            parseMode:
+              type: string
+              enum: [Markdown, HTML, plain]
+            attachments:
+              type: array
+              items:
+                $ref: '#/components/schemas/Attachment'
+        totalGroups:
+          type: integer
+        successCount:
+          type: integer
+        failedCount:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupSendResult'
+        overallStatus:
+          type: string
+          enum: [queued, in_progress, completed, partial_failure, failed]
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    User:
+      type: object
+      required:
+        - id
+        - username
+        - displayName
+        - role
+        - createdAt
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: '^[a-zA-Z0-9_-]+$'
+        displayName:
+          type: string
+        role:
+          type: string
+          enum: [admin, user, readonly]
+        allowedCategoryIds:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: Null means access to all categories
+        createdAt:
+          type: string
+          format: date-time
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+        avatarUrl:
+          type: string
+          format: uri
+        email:
+          type: string
+          format: email
+
+    Draft:
+      type: object
+      required:
+        - id
+        - title
+        - content
+        - parseMode
+        - selectedGroupIds
+        - attachments
+        - createdBy
+        - createdAt
+        - updatedAt
+        - status
+        - lastModifiedBy
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+          maxLength: 4096
+        parseMode:
+          type: string
+          enum: [Markdown, HTML, plain]
+        selectedGroupIds:
+          type: array
+          items:
+            type: string
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [draft, sent]
+        broadcastRecordId:
+          type: string
+          description: Associated broadcast record ID if sent
+        lastModifiedBy:
+          type: string
+          description: User ID who last modified this draft
+
+    # ===== Request DTOs =====
+
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+
+    CreateCategoryRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+        description:
+          type: string
+
+    UpdateCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+        description:
+          type: string
+
+    UpdateGroupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        categoryIds:
+          type: array
+          items:
+            type: string
+
+    SendBroadcastRequest:
+      type: object
+      required:
+        - content
+        - parseMode
+        - groupIds
+      properties:
+        content:
+          type: string
+          maxLength: 4096
+        parseMode:
+          type: string
+          enum: [Markdown, HTML, plain]
+        groupIds:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+
+    RetryBroadcastRequest:
+      type: object
+      required:
+        - broadcastId
+        - groupIds
+      properties:
+        broadcastId:
+          type: string
+        groupIds:
+          type: array
+          items:
+            type: string
+          minItems: 1
+
+    SaveDraftRequest:
+      type: object
+      required:
+        - title
+        - content
+        - parseMode
+        - selectedGroupIds
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+          maxLength: 4096
+        parseMode:
+          type: string
+          enum: [Markdown, HTML, plain]
+        selectedGroupIds:
+          type: array
+          items:
+            type: string
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+
+    CreateUserRequest:
+      type: object
+      required:
+        - username
+        - password
+        - displayName
+        - role
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: '^[a-zA-Z0-9_-]+$'
+        password:
+          type: string
+          minLength: 8
+          pattern: '^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{8,}$'
+          description: At least 8 chars with letters and numbers
+        displayName:
+          type: string
+        role:
+          type: string
+          enum: [admin, user, readonly]
+        allowedCategoryIds:
+          type: array
+          items:
+            type: string
+        email:
+          type: string
+          format: email
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+        role:
+          type: string
+          enum: [admin, user, readonly]
+        allowedCategoryIds:
+          type: array
+          items:
+            type: string
+        email:
+          type: string
+          format: email
+
+    ChangePasswordRequest:
+      type: object
+      required:
+        - oldPassword
+        - newPassword
+      properties:
+        oldPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+          pattern: '^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{8,}$'
+
+    # ===== Response DTOs =====
+
+    LoginResponse:
+      type: object
+      required:
+        - accessToken
+        - refreshToken
+        - user
+        - expiresIn
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+        expiresIn:
+          type: integer
+          description: Token expiry time in seconds
+          example: 3600
+
+    ApiResponse:
+      type: object
+      required:
+        - data
+        - timestamp
+      properties:
+        data:
+          type: object
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    ApiErrorResponse:
+      type: object
+      required:
+        - error
+        - statusCode
+        - timestamp
+      properties:
+        error:
+          type: string
+        statusCode:
+          type: integer
+        details:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+
+    PaginatedResponse:
+      type: object
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+        pagination:
+          type: object
+          required:
+            - currentPage
+            - pageSize
+            - totalItems
+            - totalPages
+            - hasNext
+            - hasPrevious
+          properties:
+            currentPage:
+              type: integer
+            pageSize:
+              type: integer
+            totalItems:
+              type: integer
+            totalPages:
+              type: integer
+            hasNext:
+              type: boolean
+            hasPrevious:
+              type: boolean
+
+paths:
+  # ===== Authentication =====
+  
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: User login
+      description: Authenticate user and return JWT tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /auth/refresh:
+    post:
+      tags:
+        - Auth
+      summary: Refresh access token
+      description: Get new access token using refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  expiresIn:
+                    type: integer
+
+  /auth/me:
+    get:
+      tags:
+        - Auth
+      summary: Get current user profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+
+  /auth/change-password:
+    post:
+      tags:
+        - Auth
+      summary: Change password
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Password changed successfully
+        '400':
+          description: Invalid password
+
+  # ===== Groups =====
+
+  /groups:
+    get:
+      tags:
+        - Groups
+      summary: List all groups
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: Filter by category ID
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by group name
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+          description: Filter by active status
+      responses:
+        '200':
+          description: List of groups
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Group'
+
+  /groups/sync:
+    post:
+      tags:
+        - Groups
+      summary: Sync groups from Telegram
+      description: Fetch latest group list from Telegram Bot API
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Sync completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      syncedAt:
+                        type: string
+                        format: date-time
+                      totalGroups:
+                        type: integer
+        '500':
+          description: Sync failed
+
+  /groups/{id}:
+    get:
+      tags:
+        - Groups
+      summary: Get group details
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Group details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Group'
+
+    patch:
+      tags:
+        - Groups
+      summary: Update group
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGroupRequest'
+      responses:
+        '200':
+          description: Group updated
+
+  # ===== Categories =====
+
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: List all categories
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+
+    post:
+      tags:
+        - Categories
+      summary: Create category
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryRequest'
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Category'
+
+  /categories/{id}:
+    get:
+      tags:
+        - Categories
+      summary: Get category details
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Category details
+
+    patch:
+      tags:
+        - Categories
+      summary: Update category
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategoryRequest'
+      responses:
+        '200':
+          description: Category updated
+
+    delete:
+      tags:
+        - Categories
+      summary: Delete category
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Category deleted
+
+  # ===== Broadcasts =====
+
+  /broadcasts:
+    get:
+      tags:
+        - Broadcasts
+      summary: List broadcast history
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [queued, in_progress, completed, partial_failure, failed]
+      responses:
+        '200':
+          description: Broadcast history
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/BroadcastRecord'
+
+    post:
+      tags:
+        - Broadcasts
+      summary: Send broadcast
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendBroadcastRequest'
+      responses:
+        '200':
+          description: Broadcast queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BroadcastRecord'
+
+  /broadcasts/{id}:
+    get:
+      tags:
+        - Broadcasts
+      summary: Get broadcast details
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Broadcast details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BroadcastRecord'
+
+  /broadcasts/{id}/retry:
+    post:
+      tags:
+        - Broadcasts
+      summary: Retry failed groups
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - groupIds
+              properties:
+                groupIds:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Retry initiated
+
+  # ===== Drafts =====
+
+  /drafts:
+    get:
+      tags:
+        - Drafts
+      summary: List all drafts
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, sent]
+      responses:
+        '200':
+          description: List of drafts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Draft'
+
+    post:
+      tags:
+        - Drafts
+      summary: Create draft
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveDraftRequest'
+      responses:
+        '201':
+          description: Draft created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Draft'
+
+  /drafts/{id}:
+    get:
+      tags:
+        - Drafts
+      summary: Get draft details
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Draft details
+
+    patch:
+      tags:
+        - Drafts
+      summary: Update draft
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveDraftRequest'
+      responses:
+        '200':
+          description: Draft updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Draft'
+        '409':
+          description: Conflict - draft modified by another user
+
+    delete:
+      tags:
+        - Drafts
+      summary: Delete draft
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Draft deleted
+
+  # ===== Users (Admin only) =====
+
+  /users:
+    get:
+      tags:
+        - Users
+      summary: List all users (Admin only)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+
+    post:
+      tags:
+        - Users
+      summary: Create user (Admin only)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: User created
+
+  /users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Get user details (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User details
+
+    patch:
+      tags:
+        - Users
+      summary: Update user (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: User updated
+
+    delete:
+      tags:
+        - Users
+      summary: Delete user (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: User deleted
