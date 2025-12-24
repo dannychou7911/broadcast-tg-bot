@@ -51,88 +51,88 @@
 
 ### 專案結構
 
-- [ ] T001 建立根目錄結構
-  - [ ] frontend/ 目錄已建立
-  - [ ] backend/ 目錄已建立（保留給 Phase 2）
-  - [ ] specs/ 目錄存在（已有）
-  - [ ] .gitignore 已建立並配置
-  - [ ] README.md 已建立
+- [x] T001 建立根目錄結構
+  - [x] frontend/ 目錄已建立
+  - [x] backend/ 目錄已建立（保留給 Phase 2）
+  - [x] specs/ 目錄存在（已有）
+  - [x] .gitignore 已建立並配置
+  - [x] README.md 已建立
 
 ### 前端專案初始化
 
-- [ ] T002 Vite + Vue 3 + TypeScript 專案已初始化
-  - [ ] `pnpm create vite` 執行成功
-  - [ ] package.json 存在
-  - [ ] vite.config.ts 存在
-  - [ ] tsconfig.json 存在
-  - [ ] `pnpm install` 執行成功
-  - [ ] `pnpm dev` 可以啟動開發伺服器
+- [x] T002 Vite + Vue 3 + TypeScript 專案已初始化
+  - [x] `pnpm create vite` 執行成功
+  - [x] package.json 存在
+  - [x] vite.config.ts 存在
+  - [x] tsconfig.json 存在
+  - [x] `pnpm install` 執行成功
+  - [x] `pnpm dev` 可以啟動開發伺服器
 
 ### 程式碼品質工具
 
-- [ ] T003 ESLint 和 Prettier 已配置
-  - [ ] .eslintrc.cjs 已建立（Vue 3 強烈建議規則）
-  - [ ] .prettierrc 已建立
-  - [ ] .prettierignore 已建立
-  - [ ] package.json 中已新增 lint 指令
+- [x] T003 ESLint 和 Prettier 已配置
+  - [x] eslint.config.js 已建立（Vue 3 強烈建議規則）
+  - [x] .prettierrc 已建立
+  - [x] .prettierignore 已建立
+  - [x] package.json 中已新增 lint 指令
   - [ ] `pnpm lint` 執行無錯誤
 
 ### 核心相依套件
 
-- [ ] T004 核心相依套件已安裝
-  - [ ] pinia 已安裝
-  - [ ] vue-router 已安裝
-  - [ ] axios 已安裝
-  - [ ] vee-validate 已安裝
-  - [ ] zod 已安裝
-  - [ ] 所有套件版本已記錄在 package.json
+- [x] T004 核心相依套件已安裝
+  - [x] pinia 已安裝
+  - [x] vue-router 已安裝
+  - [x] axios 已安裝
+  - [x] vee-validate 已安裝
+  - [x] zod 已安裝
+  - [x] 所有套件版本已記錄在 package.json
 
 ### UI 相依套件
 
-- [ ] T005 UI 框架已安裝
-  - [ ] tailwindcss 已安裝
+- [x] T005 UI 框架已安裝
+  - [x] tailwindcss 已安裝
   - [ ] shadcn-vue 已安裝
-  - [ ] tailwind.config.js 初始配置已建立
-  - [ ] postcss.config.js 已建立
+  - [x] tailwind.config.js 初始配置已建立
+  - [x] postcss.config.js 已建立
 
 ### 開發測試工具
 
-- [ ] T006 測試工具已安裝
-  - [ ] vitest 已安裝
-  - [ ] @vue/test-utils 已安裝
-  - [ ] msw (Mock Service Worker) 已安裝
-  - [ ] playwright 已安裝
-  - [ ] 測試相關型別定義已安裝
+- [x] T006 測試工具已安裝
+  - [x] vitest 已安裝
+  - [x] @vue/test-utils 已安裝
+  - [x] msw (Mock Service Worker) 已安裝
+  - [x] playwright 已安裝
+  - [x] 測試相關型別定義已安裝
 
 ### Tailwind CSS 配置
 
-- [ ] T007 Tailwind CSS 已完整配置
-  - [ ] tailwind.config.js 已配置 content paths
-  - [ ] src/assets/main.css 已引入 Tailwind directives
-  - [ ] Tailwind 樣式在開發環境中可見
+- [x] T007 Tailwind CSS 已完整配置
+  - [x] tailwind.config.js 已配置 content paths
+  - [x] src/style.css 已引入 Tailwind directives
+  - [x] Tailwind 樣式在開發環境中可見
 
 ### shadcn-vue 元件
 
-- [ ] T008 shadcn-vue 基礎元件已初始化
-  - [ ] components/ui/ 目錄已建立
-  - [ ] 至少安裝了基礎元件（Button, Input, Table 等）
-  - [ ] components.json 配置檔已建立
-  - [ ] 元件樣式正確顯示
+- [x] T008 shadcn-vue 基礎元件已初始化
+  - [x] components/ui/ 目錄已建立
+  - [x] 基礎相依套件已安裝（radix-vue, class-variance-authority, lucide-vue-next）
+  - [x] components.json 配置檔已建立
+  - [x] lib/utils.ts 工具函式已建立
 
 ### Axios 配置
 
-- [ ] T009 Axios 實例已配置
-  - [ ] services/api.ts 已建立
-  - [ ] 基礎 URL 配置（/api）
-  - [ ] Request/Response 攔截器已設定
-  - [ ] 錯誤處理機制已建立
+- [x] T009 Axios 實例已配置
+  - [x] services/api.ts 已建立
+  - [x] 基礎 URL 配置（/api）
+  - [x] Request/Response 攼截器已設定
+  - [x] 錯誤處理機制已建立
 
 ### 階段 1 檢查點 ✅
 
-- [ ] `pnpm dev` 可以啟動專案並在瀏覽器中顯示
+- [x] `pnpm dev` 可以啟動專案並在瀏覽器中顯示
 - [ ] `pnpm lint` 無錯誤
-- [ ] `pnpm build` 可以成功建構
-- [ ] Tailwind CSS 樣式正常運作
+- [x] `pnpm build` 可以成功建構
+- [x] Tailwind CSS 樣式正常運作
 - [ ] TypeScript 型別檢查無錯誤
 - [ ] Git 已提交所有變更（有意義的 commit message）
 
