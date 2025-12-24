@@ -1,0 +1,779 @@
+# 開發檢查清單：Telegram 群組廣播系統
+
+**專案**：001-tg-broadcast  
+**建立日期**：2025-12-24  
+**用途**：追蹤開發進度，確保品質標準
+
+**如何使用**：
+- 在每個階段開始前檢查「前置條件」
+- 完成任務後勾選對應項目
+- 在每個檢查點驗證所有項目
+- 使用此清單進行程式碼審查和 QA
+
+---
+
+## 📋 Phase 0：開發前準備
+
+### 規格驗證 ✅
+
+- [x] spec.md 已完成並通過驗證（參見 checklists/requirements.md）
+- [x] plan.md 技術計畫已建立
+- [x] tasks.md 任務清單已產生（128 個任務）
+- [x] contracts/api.yaml OpenAPI 規格已定義
+- [x] data-model.md 資料模型已設計
+- [x] ANALYSIS.md 規格分析已完成（95/100 分）
+
+### 環境準備
+
+- [ ] Node.js 20+ 已安裝並驗證 (`node -v`)
+- [ ] pnpm 已安裝並驗證 (`pnpm -v`)
+- [ ] Git 已配置（使用者名稱、email）
+- [ ] VS Code 已安裝並配置
+- [ ] 必要的 VS Code 擴充套件已安裝：
+  - [ ] Vue - Official (Vue Language Features)
+  - [ ] ESLint
+  - [ ] Prettier
+  - [ ] Tailwind CSS IntelliSense
+  - [ ] TypeScript Vue Plugin (Volar)
+
+### 專案設定準備
+
+- [ ] 已閱讀 FRONTEND-FIRST-GUIDE.md
+- [ ] 已了解 Frontend-First 開發策略
+- [ ] 已了解 MSW (Mock Service Worker) 的作用
+- [ ] 已確認前端可獨立開發（不依賴後端）
+
+---
+
+## 🏗️ Phase 1.1：階段 1 - 設定（T001-T009）
+
+**目標**：建立專案基礎結構和工具鏈
+
+### 專案結構
+
+- [ ] T001 建立根目錄結構
+  - [ ] frontend/ 目錄已建立
+  - [ ] backend/ 目錄已建立（保留給 Phase 2）
+  - [ ] specs/ 目錄存在（已有）
+  - [ ] .gitignore 已建立並配置
+  - [ ] README.md 已建立
+
+### 前端專案初始化
+
+- [ ] T002 Vite + Vue 3 + TypeScript 專案已初始化
+  - [ ] `pnpm create vite` 執行成功
+  - [ ] package.json 存在
+  - [ ] vite.config.ts 存在
+  - [ ] tsconfig.json 存在
+  - [ ] `pnpm install` 執行成功
+  - [ ] `pnpm dev` 可以啟動開發伺服器
+
+### 程式碼品質工具
+
+- [ ] T003 ESLint 和 Prettier 已配置
+  - [ ] .eslintrc.cjs 已建立（Vue 3 強烈建議規則）
+  - [ ] .prettierrc 已建立
+  - [ ] .prettierignore 已建立
+  - [ ] package.json 中已新增 lint 指令
+  - [ ] `pnpm lint` 執行無錯誤
+
+### 核心相依套件
+
+- [ ] T004 核心相依套件已安裝
+  - [ ] pinia 已安裝
+  - [ ] vue-router 已安裝
+  - [ ] axios 已安裝
+  - [ ] vee-validate 已安裝
+  - [ ] zod 已安裝
+  - [ ] 所有套件版本已記錄在 package.json
+
+### UI 相依套件
+
+- [ ] T005 UI 框架已安裝
+  - [ ] tailwindcss 已安裝
+  - [ ] shadcn-vue 已安裝
+  - [ ] tailwind.config.js 初始配置已建立
+  - [ ] postcss.config.js 已建立
+
+### 開發測試工具
+
+- [ ] T006 測試工具已安裝
+  - [ ] vitest 已安裝
+  - [ ] @vue/test-utils 已安裝
+  - [ ] msw (Mock Service Worker) 已安裝
+  - [ ] playwright 已安裝
+  - [ ] 測試相關型別定義已安裝
+
+### Tailwind CSS 配置
+
+- [ ] T007 Tailwind CSS 已完整配置
+  - [ ] tailwind.config.js 已配置 content paths
+  - [ ] src/assets/main.css 已引入 Tailwind directives
+  - [ ] Tailwind 樣式在開發環境中可見
+
+### shadcn-vue 元件
+
+- [ ] T008 shadcn-vue 基礎元件已初始化
+  - [ ] components/ui/ 目錄已建立
+  - [ ] 至少安裝了基礎元件（Button, Input, Table 等）
+  - [ ] components.json 配置檔已建立
+  - [ ] 元件樣式正確顯示
+
+### Axios 配置
+
+- [ ] T009 Axios 實例已配置
+  - [ ] services/api.ts 已建立
+  - [ ] 基礎 URL 配置（/api）
+  - [ ] Request/Response 攔截器已設定
+  - [ ] 錯誤處理機制已建立
+
+### 階段 1 檢查點 ✅
+
+- [ ] `pnpm dev` 可以啟動專案並在瀏覽器中顯示
+- [ ] `pnpm lint` 無錯誤
+- [ ] `pnpm build` 可以成功建構
+- [ ] Tailwind CSS 樣式正常運作
+- [ ] TypeScript 型別檢查無錯誤
+- [ ] Git 已提交所有變更（有意義的 commit message）
+
+---
+
+## 🏛️ Phase 1.2：階段 2 - 基礎建設（T010-T022）
+
+**目標**：建立核心基礎架構（⚠️ 關鍵階段）
+
+### 路由配置
+
+- [ ] T010 Vue Router 已設定
+  - [ ] router/index.ts 已建立
+  - [ ] 基本路由結構已定義（/, /login, /broadcast, /groups, /drafts, /history）
+  - [ ] 路由在瀏覽器中可導航
+
+- [ ] T011 認證路由守衛已建立
+  - [ ] router/guards.ts 已建立
+  - [ ] 未登入時自動導向登入頁
+  - [ ] 已登入時不可訪問登入頁
+  - [ ] 守衛邏輯運作正確
+
+### 狀態管理
+
+- [ ] T012 Pinia stores 結構已建立
+  - [ ] stores/index.ts 已建立（Pinia 實例）
+  - [ ] stores/ 目錄結構已規劃
+  - [ ] Pinia DevTools 可用
+
+### TypeScript 型別定義
+
+- [ ] T013 資料模型介面已建立
+  - [ ] types/models.ts 已建立
+  - [ ] 所有 6 個核心實體介面已定義（Group, Category, Message, BroadcastRecord, User, Draft）
+  - [ ] 介面與 data-model.md 一致
+  - [ ] 所有必要的 enum 和 type 已定義
+
+- [ ] T014 API 型別已自動產生
+  - [ ] openapi-typescript 已安裝
+  - [ ] types/api.d.ts 已從 contracts/api.yaml 產生
+  - [ ] package.json 中已新增型別產生指令
+  - [ ] 型別定義無錯誤
+
+### Mock Service Worker 設定 ⚠️ 關鍵
+
+- [ ] T015 MSW 瀏覽器配置已完成
+  - [ ] services/mock/browser.ts 已建立
+  - [ ] MSW worker 已註冊
+  - [ ] public/mockServiceWorker.js 已產生
+  - [ ] 開發模式下 MSW 自動啟動
+
+- [ ] T016 模擬資料已建立
+  - [ ] services/mock/data.ts 已建立
+  - [ ] 至少 10 個模擬群組
+  - [ ] 至少 3 個模擬分類
+  - [ ] 模擬使用者資料
+  - [ ] 模擬草稿資料
+  - [ ] 模擬廣播記錄
+
+- [ ] T017 MSW Handlers 已實作
+  - [ ] services/mock/handlers.ts 已建立
+  - [ ] 所有 API 端點都有對應的 handler
+  - [ ] Handlers 遵循 contracts/api.yaml
+  - [ ] GET /api/groups 運作
+  - [ ] POST /api/broadcasts 運作
+  - [ ] 其他關鍵端點已實作
+
+### 佈局元件
+
+- [ ] T018 基礎佈局元件已建立
+  - [ ] components/layout/MainLayout.vue 已建立
+  - [ ] components/layout/AppHeader.vue 已建立
+  - [ ] components/layout/Sidebar.vue 已建立
+  - [ ] 佈局在頁面中正確顯示
+  - [ ] 響應式設計運作
+
+### 測試配置
+
+- [ ] T019 Vitest 已配置
+  - [ ] vitest.config.ts 已建立
+  - [ ] 測試環境已配置（jsdom）
+  - [ ] Vue 測試工具已整合
+  - [ ] `pnpm test` 可以執行
+
+- [ ] T020 Playwright 已配置
+  - [ ] playwright.config.ts 已建立
+  - [ ] 瀏覽器已安裝（`pnpm exec playwright install`）
+  - [ ] 基本 E2E 測試可執行
+
+### 國際化
+
+- [ ] T021 Vue I18n 已初始化
+  - [ ] i18n/index.ts 已建立
+  - [ ] locales/zh-TW.json 已建立（正體中文）
+  - [ ] locales/en.json 已建立（英文）
+  - [ ] i18n 在元件中可用
+
+### 工具函式
+
+- [ ] T022 全域工具已建立
+  - [ ] utils/errorHandler.ts 已建立
+  - [ ] utils/logger.ts 已建立
+  - [ ] 錯誤處理機制已測試
+  - [ ] 日誌記錄運作正常
+
+### 階段 2 檢查點 ✅ 關鍵里程碑
+
+- [ ] MSW 已啟動並在瀏覽器 DevTools 中可見
+- [ ] 可以在 Network tab 看到 MSW 攔截的請求
+- [ ] 基本佈局顯示正確（Header + Sidebar + Main）
+- [ ] 路由導航運作（可在頁面間切換）
+- [ ] Pinia DevTools 顯示 stores
+- [ ] TypeScript 無型別錯誤
+- [ ] 所有測試框架已就緒（可執行空測試）
+- [ ] **這是關鍵檢查點：確保所有項目都完成才能進入使用者故事開發**
+
+---
+
+## 🎯 Phase 1.3：階段 3 - US1 基本公告發送（T023-T039）
+
+**目標**：實作第一個可展示的 MVP
+
+### 測試優先（TDD）
+
+- [ ] T023 GroupSelector 單元測試
+  - [ ] tests/unit/components/GroupSelector.spec.ts 已建立
+  - [ ] 測試群組顯示
+  - [ ] 測試多選功能
+  - [ ] 測試全選/反選
+  - [ ] **測試失敗**（實作前）
+
+- [ ] T024 BroadcastForm 單元測試
+  - [ ] tests/unit/components/BroadcastForm.spec.ts 已建立
+  - [ ] 測試表單驗證
+  - [ ] 測試提交邏輯
+  - [ ] **測試失敗**（實作前）
+
+- [ ] T025 broadcast.service 整合測試
+  - [ ] tests/integration/broadcast.service.spec.ts 已建立
+  - [ ] 測試 API 呼叫
+  - [ ] 測試錯誤處理
+  - [ ] **測試失敗**（實作前）
+
+- [ ] T026 基本廣播流程 E2E 測試
+  - [ ] tests/e2e/basic-broadcast.spec.ts 已建立
+  - [ ] 測試完整使用者流程
+  - [ ] **測試失敗**（實作前）
+
+### Stores 和 Services
+
+- [ ] T027 Group 型別已完善
+  - [ ] types/models.ts 中 Group 介面完整
+  - [ ] 所有必要欄位已定義
+
+- [ ] T028 群組 Pinia store
+  - [ ] stores/groups.ts 已建立
+  - [ ] getters: 群組列表、已選群組
+  - [ ] actions: 載入群組、選擇/取消選擇
+  - [ ] 狀態管理正確
+
+- [ ] T029 廣播 Pinia store
+  - [ ] stores/broadcast.ts 已建立
+  - [ ] getters: 發送狀態、進度
+  - [ ] actions: 發送訊息、重試
+  - [ ] 狀態管理正確
+
+- [ ] T030 群組 API 服務
+  - [ ] services/groups.service.ts 已建立
+  - [ ] fetchGroups() 實作
+  - [ ] 使用 axios 呼叫 /api/groups
+  - [ ] MSW 正確回應
+
+- [ ] T031 廣播 API 服務
+  - [ ] services/broadcast.service.ts 已建立
+  - [ ] sendBroadcast() 實作
+  - [ ] 使用 axios 呼叫 /api/broadcasts
+  - [ ] MSW 正確回應
+
+### 元件實作
+
+- [ ] T032 GroupSelector 元件
+  - [ ] components/broadcast/GroupSelector.vue 已建立
+  - [ ] 顯示群組清單
+  - [ ] 核取方塊多選
+  - [ ] 全選/反選按鈕
+  - [ ] 搜尋功能（基本）
+  - [ ] 與 groups store 整合
+  - [ ] 樣式正確
+
+- [ ] T033 MessageEditor 元件（純文字）
+  - [ ] components/broadcast/MessageEditor.vue 已建立
+  - [ ] textarea 輸入區域
+  - [ ] 字元計數器（最大 4096）
+  - [ ] 樣式正確
+
+- [ ] T034 SendingProgress 元件
+  - [ ] components/broadcast/SendingProgress.vue 已建立
+  - [ ] 顯示發送進度
+  - [ ] 顯示每個群組狀態（發送中/成功/失敗）
+  - [ ] 失敗原因顯示
+  - [ ] 重試按鈕
+  - [ ] 樣式正確
+
+- [ ] T035 BroadcastForm 元件
+  - [ ] components/broadcast/BroadcastForm.vue 已建立
+  - [ ] 整合 GroupSelector
+  - [ ] 整合 MessageEditor
+  - [ ] 整合 SendingProgress
+  - [ ] 發送按鈕
+  - [ ] 確認對話框
+  - [ ] 工作流程正確
+
+- [ ] T036 BroadcastView 頁面
+  - [ ] views/BroadcastView.vue 已建立
+  - [ ] 整合 BroadcastForm
+  - [ ] 使用 MainLayout
+  - [ ] 路由配置正確
+  - [ ] 頁面可訪問
+
+### 驗證與錯誤處理
+
+- [ ] T037 表單驗證
+  - [ ] Zod schema 已定義
+  - [ ] vee-validate 已整合
+  - [ ] 「至少選擇一個群組」驗證運作
+  - [ ] 錯誤訊息顯示正確
+
+- [ ] T038 錯誤處理與重試
+  - [ ] 失敗廣播顯示錯誤
+  - [ ] 重試按鈕運作
+  - [ ] 僅重試失敗的群組
+  - [ ] 錯誤訊息清楚明確
+
+- [ ] T039 日誌記錄
+  - [ ] broadcast.service.ts 記錄操作
+  - [ ] console 中可見日誌
+  - [ ] 日誌包含必要資訊
+
+### US1 檢查點 ✅ MVP 里程碑
+
+**功能驗證：**
+- [ ] 可以看到群組清單
+- [ ] 可以選擇多個群組（核取方塊）
+- [ ] 可以輸入純文字訊息
+- [ ] 可以點擊發送按鈕
+- [ ] 顯示確認對話框
+- [ ] 確認後開始發送（MSW 模擬）
+- [ ] 顯示發送進度
+- [ ] 顯示每個群組的結果（成功/失敗）
+- [ ] 失敗的群組可以重試
+- [ ] 驗證運作（未選群組時無法發送）
+
+**測試驗證：**
+- [ ] 所有單元測試通過（T023-T024）
+- [ ] 整合測試通過（T025）
+- [ ] E2E 測試通過（T026）
+- [ ] 測試覆蓋率 >80%
+
+**品質驗證：**
+- [ ] ESLint 無錯誤
+- [ ] TypeScript 無型別錯誤
+- [ ] 響應式設計運作（桌面/平板/手機）
+- [ ] 無障礙性基本要求（鍵盤導航、ARIA）
+
+**展示準備：**
+- [ ] **可以展示給利害關係人！**
+- [ ] 準備 demo 腳本
+- [ ] 截圖/螢幕錄影
+
+---
+
+## 🎨 Phase 1.4：階段 4 - US2 富文本編輯（T040-T049）
+
+**目標**：增強訊息編輯功能
+
+### 測試
+
+- [ ] T040 MarkdownEditor 單元測試
+- [ ] T041 MessagePreview 單元測試
+- [ ] T042 富文本 E2E 測試
+
+### 實作
+
+- [ ] T043 markdown-it 已安裝
+- [ ] T044 Markdown 解析器工具已建立
+- [ ] T045 MessageEditor 支援 Markdown 工具列
+  - [ ] 粗體按鈕
+  - [ ] 斜體按鈕
+  - [ ] 連結按鈕
+  - [ ] 程式碼區塊按鈕
+- [ ] T046 MessagePreview 元件已建立
+  - [ ] 即時預覽 Markdown 渲染
+  - [ ] 樣式與 Telegram 一致
+- [ ] T047 Markdown 驗證（4096 字元）
+- [ ] T048 BroadcastForm 整合預覽面板
+  - [ ] 編輯/預覽切換
+  - [ ] 布局合理
+- [ ] T049 語法錯誤檢測
+
+### US2 檢查點
+
+- [ ] 可以使用工具列格式化文字
+- [ ] 預覽顯示正確的 Markdown 渲染
+- [ ] 超過字元限制時顯示警告
+- [ ] 所有測試通過
+- [ ] 與 US1 功能相容（不破壞）
+
+---
+
+## 📁 Phase 1.5：階段 5 - US3 群組分類（T050-T061）
+
+**目標**：實作分類管理功能
+
+### 測試
+
+- [ ] T050 CategoryManager 單元測試
+- [ ] T051 CategoryFilter 單元測試
+- [ ] T052 分類廣播 E2E 測試
+
+### 實作
+
+- [ ] T053 Category 介面完整
+- [ ] T054 categories store 已建立
+- [ ] T055 categories.service 已建立
+- [ ] T056 CategoryManager 元件
+  - [ ] 建立分類
+  - [ ] 編輯分類
+  - [ ] 刪除分類
+  - [ ] 分配群組到分類
+- [ ] T057 CategoryFilter 元件
+- [ ] T058 GroupsView 頁面
+  - [ ] 分類管理介面
+  - [ ] 群組分配介面
+- [ ] T059 GroupSelector 支援分類篩選
+- [ ] T060 「選擇分類內所有群組」功能
+- [ ] T061 Mock data 包含分類
+
+### US3 檢查點
+
+- [ ] 可以建立/編輯/刪除分類
+- [ ] 可以將群組分配到分類
+- [ ] 可以按分類篩選群組
+- [ ] 可以一鍵選擇分類內所有群組
+- [ ] 所有測試通過
+- [ ] 與 US1, US2 相容
+
+---
+
+## 💾 Phase 1.6：階段 6 - US4 草稿管理（T062-T075）
+
+**目標**：實作草稿儲存功能
+
+### 測試
+
+- [ ] T062 DraftsList 單元測試
+- [ ] T063 useAutoSave 單元測試
+- [ ] T064 草稿管理 E2E 測試
+
+### 實作
+
+- [ ] T065 Draft 介面完整
+- [ ] T066 drafts store 已建立
+- [ ] T067 drafts.service 已建立
+- [ ] T068 useAutoSave composable
+  - [ ] 每 30 秒自動儲存
+  - [ ] 防抖處理
+- [ ] T069 DraftsList 元件
+- [ ] T070 DraftItem 元件
+- [ ] T071 DraftsView 頁面
+- [ ] T072 BroadcastForm 整合自動儲存
+- [ ] T073 載入草稿功能
+- [ ] T074 登入時恢復未儲存草稿
+- [ ] T075 發送後標記為「已發送」
+
+### US4 檢查點
+
+- [ ] 可以手動儲存草稿
+- [ ] 每 30 秒自動儲存
+- [ ] 可以查看草稿列表
+- [ ] 可以載入並編輯草稿
+- [ ] 關閉瀏覽器後重新登入可恢復
+- [ ] 所有測試通過
+
+---
+
+## 👥 Phase 1.7：階段 7 - US5 多人協作（T076-T093）
+
+**目標**：實作認證與權限系統
+
+### 測試
+
+- [ ] T076 auth store 單元測試
+- [ ] T077 UserManager 單元測試
+- [ ] T078 OperationLog 單元測試
+- [ ] T079 RBAC E2E 測試
+
+### 實作
+
+- [ ] T080 User 和 UserRole 介面
+- [ ] T081 auth store 已建立
+  - [ ] 登入狀態
+  - [ ] token 管理
+  - [ ] 使用者資訊
+- [ ] T082 auth.service 已建立
+- [ ] T083 LoginView 頁面
+  - [ ] 登入表單
+  - [ ] 密碼驗證
+- [ ] T084 UserManager 元件（管理員）
+  - [ ] 建立使用者
+  - [ ] 設定權限
+  - [ ] 限制分類訪問
+- [ ] T085 OperationLog 元件
+- [ ] T086 HistoryView 頁面
+- [ ] T087 JWT token 儲存在記憶體
+- [ ] T088 Refresh token (httpOnly cookies)
+- [ ] T089 路由守衛（RBAC）
+- [ ] T090 GroupSelector 分類存取控制
+- [ ] T091 密碼驗證（Zod）
+- [ ] T092 廣播日誌包含使用者資訊
+- [ ] T093 DashboardView 頁面
+
+### US5 檢查點
+
+- [ ] 可以登入/登出
+- [ ] 不同角色看到不同功能
+- [ ] 權限控制運作（唯讀、一般、管理員）
+- [ ] 操作記錄完整
+- [ ] 所有測試通過
+
+---
+
+## 🔧 Phase 1.8：階段 8 - 附加功能（T094-T113）
+
+### 附件上傳
+
+- [ ] T094 vue-upload-component 已安裝
+- [ ] T095 AttachmentUploader 元件
+- [ ] T096 附件驗證（≤45MB）
+- [ ] T097 整合到 BroadcastForm
+- [ ] T098 Message 介面包含 attachments
+- [ ] T099 附件驗證單元測試
+
+### 搜尋功能
+
+- [ ] T100 SearchBar 元件
+- [ ] T101 GroupSelector 搜尋
+- [ ] T102 DraftsList 搜尋
+- [ ] T103 OperationLog 搜尋
+
+### Composables
+
+- [ ] T104 useBroadcast 已建立
+- [ ] T105 useGroups 已建立
+- [ ] T106 useAuth 已建立
+
+### UI 增強
+
+- [ ] T107 i18n 翻譯完整（正體中文+英文）
+- [ ] T108 載入狀態（所有非同步操作）
+- [ ] T109 Toast 通知
+- [ ] T110 404 頁面
+
+### 邊界情況
+
+- [ ] T111 重複發送檢測（5 分鐘內）
+- [ ] T112 並行草稿衝突檢測
+- [ ] T113 虛擬滾動（100+ 群組）
+
+### 階段 8 檢查點
+
+- [ ] 所有附加功能運作
+- [ ] 使用者體驗流暢
+- [ ] 邊界情況已處理
+
+---
+
+## ✨ Phase 1.9：階段 9 - 優化與品質（T114-T128）
+
+### 程式碼品質
+
+- [ ] T114 JSDoc 註解完整
+- [ ] T115 Storybook 文件（選用）
+- [ ] T116 ESLint 警告已清理
+- [ ] T117 效能優化
+  - [ ] 路由延遲載入
+  - [ ] 大型元件延遲載入
+  - [ ] 圖片最佳化
+- [ ] T118 無障礙（a11y）
+  - [ ] ARIA 標籤
+  - [ ] 語意化 HTML
+  - [ ] 對比度檢查
+- [ ] T119 鍵盤導航測試
+- [ ] T120 錯誤邊界
+- [ ] T121 安全審查
+  - [ ] 無敏感資料在 console
+  - [ ] XSS 防護
+  - [ ] CSRF token（後端）
+
+### 效能測試
+
+- [ ] T122 50 群組發送效能測試
+  - [ ] MSW 模擬延遲
+  - [ ] 95% 在 10 秒內完成
+  - [ ] 符合 SC-002
+- [ ] T123 10 位使用者負載測試
+  - [ ] 並行操作
+  - [ ] 回應時間 < 2 秒
+  - [ ] 符合 SC-007
+
+### 文件與驗證
+
+- [ ] T124 README.md 完整
+  - [ ] 專案介紹
+  - [ ] 安裝步驟
+  - [ ] 使用方式
+  - [ ] 開發指南
+  - [ ] 架構說明
+- [ ] T125 .env.example 已建立
+  - [ ] 所有必要環境變數
+  - [ ] 說明文件
+- [ ] T126 所有測試 100% 通過
+  - [ ] 單元測試
+  - [ ] 整合測試
+  - [ ] E2E 測試
+  - [ ] 效能測試
+- [ ] T127 quickstart.md 驗證
+  - [ ] 按步驟執行無誤
+  - [ ] 新開發者可快速上手
+- [ ] T128 展示影片已錄製
+  - [ ] 涵蓋所有使用者故事
+  - [ ] 5-10 分鐘長度
+
+### Phase 1 最終檢查點 ✅ Phase 1 完成
+
+**功能完整性：**
+- [ ] 所有 5 個使用者故事都已實作
+- [ ] 所有功能需求都已滿足（FR-001 到 FR-018）
+- [ ] 所有邊界情況都已處理
+- [ ] UI/UX 符合設計期望
+
+**測試品質：**
+- [ ] 測試覆蓋率 ≥80%
+- [ ] 所有測試通過（單元+整合+E2E）
+- [ ] 效能測試達標
+- [ ] 無已知 bug
+
+**程式碼品質：**
+- [ ] ESLint 零警告
+- [ ] TypeScript 零錯誤
+- [ ] Prettier 格式化一致
+- [ ] 程式碼有適當註解
+
+**文件完整：**
+- [ ] README.md 完整且最新
+- [ ] API 文件清楚（透過 OpenAPI）
+- [ ] 元件文件完整（Storybook 或註解）
+- [ ] 環境設定文件齊全
+
+**部署準備：**
+- [ ] `pnpm build` 成功
+- [ ] 建構產物可正常運作
+- [ ] 環境變數配置正確
+- [ ] 可在生產模式下執行
+
+**展示準備：**
+- [ ] Demo 影片已完成
+- [ ] 可隨時展示給利害關係人
+- [ ] 使用者回饋已收集
+
+---
+
+## 🚀 Phase 2：後端開發準備
+
+**前置條件：**
+- [ ] Phase 1 所有檢查點已完成
+- [ ] 前端功能已驗證並獲得回饋
+- [ ] API 契約（contracts/api.yaml）已最終確認
+- [ ] 準備好開始後端開發
+
+**下一步：**
+- [ ] 執行 `/speckit.tasks --backend` 產生後端任務清單
+- [ ] 設定 NestJS 專案
+- [ ] 設定 PostgreSQL + Prisma
+- [ ] 整合 Telegram Bot API
+- [ ] 實作真實 API（符合 OpenAPI spec）
+- [ ] 前端切換到真實 API（移除 MSW）
+
+---
+
+## 📊 進度追蹤
+
+### 整體進度
+
+```
+Phase 1.1 (階段 1): [ ] 0/9 任務完成
+Phase 1.2 (階段 2): [ ] 0/13 任務完成
+Phase 1.3 (階段 3): [ ] 0/17 任務完成
+Phase 1.4 (階段 4): [ ] 0/10 任務完成
+Phase 1.5 (階段 5): [ ] 0/12 任務完成
+Phase 1.6 (階段 6): [ ] 0/14 任務完成
+Phase 1.7 (階段 7): [ ] 0/18 任務完成
+Phase 1.8 (階段 8): [ ] 0/20 任務完成
+Phase 1.9 (階段 9): [ ] 0/15 任務完成
+
+總計: 0/128 任務完成 (0%)
+```
+
+### 里程碑狀態
+
+- [ ] **Milestone 1**: 專案設定完成（Phase 1.1-1.2）
+- [ ] **Milestone 2**: MVP 可展示（Phase 1.3）
+- [ ] **Milestone 3**: 核心功能完整（Phase 1.3-1.5）
+- [ ] **Milestone 4**: 所有使用者故事完成（Phase 1.3-1.7）
+- [ ] **Milestone 5**: Phase 1 前端開發完成（Phase 1.9）
+- [ ] **Milestone 6**: 準備後端開發（Phase 2）
+
+---
+
+## 🎯 使用提示
+
+### 每日工作流程
+
+1. **開始前**：查看當前階段的檢查清單
+2. **開發中**：完成任務後立即勾選
+3. **結束時**：檢查是否達到階段檢查點
+4. **提交前**：確認品質標準（lint, test, type-check）
+
+### 團隊協作
+
+- 使用此檢查清單進行 standup 更新
+- Code review 時參考相關檢查項目
+- QA 測試時使用檢查點驗證
+
+### 持續更新
+
+- 發現新需求時新增檢查項目
+- 完成里程碑時更新進度追蹤
+- 定期回顧並改進檢查清單
+
+---
+
+**最後更新**：2025-12-24  
+**版本**：1.0  
+**維護者**：開發團隊
