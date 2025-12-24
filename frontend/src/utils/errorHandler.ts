@@ -12,8 +12,9 @@ export interface AppError {
  */
 export function handleError(error: unknown): AppError {
   if (isAxiosError(error)) {
+    const responseData = error.response?.data as { message?: string } | undefined
     return {
-      message: error.response?.data?.message || error.message,
+      message: responseData?.message || error.message,
       code: error.code,
       statusCode: error.response?.status,
       details: error.response?.data,

@@ -5,50 +5,64 @@
 
 // ============= Enums =============
 
-export enum MessageParseMode {
-  MARKDOWN = 'Markdown',
-  HTML = 'HTML',
-  PLAIN = 'plain',
-}
+export const MessageParseMode = {
+  Markdown: 'Markdown',
+  HTML: 'HTML',
+  Plain: 'plain',
+} as const
 
-export enum AttachmentType {
-  IMAGE = 'image',
-  DOCUMENT = 'document',
-  VIDEO = 'video',
-}
+export type MessageParseMode = (typeof MessageParseMode)[keyof typeof MessageParseMode]
 
-export enum MessageStatus {
-  DRAFT = 'draft',
-  SENDING = 'sending',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
-}
+export const AttachmentType = {
+  Image: 'image',
+  Document: 'document',
+  Video: 'video',
+} as const
 
-export enum SendStatus {
-  PENDING = 'pending',
-  SENDING = 'sending',
-  SUCCESS = 'success',
-  FAILED = 'failed',
-}
+export type AttachmentType = (typeof AttachmentType)[keyof typeof AttachmentType]
 
-export enum BroadcastStatus {
-  QUEUED = 'queued',
-  IN_PROGRESS = 'in_progress',
-  COMPLETED = 'completed',
-  PARTIAL_FAILURE = 'partial_failure',
-  FAILED = 'failed',
-}
+export const MessageStatus = {
+  Draft: 'draft',
+  Sending: 'sending',
+  Completed: 'completed',
+  Failed: 'failed',
+} as const
 
-export enum UserRole {
-  ADMIN = 'admin',
-  USER = 'user',
-  READONLY = 'readonly',
-}
+export type MessageStatus = (typeof MessageStatus)[keyof typeof MessageStatus]
 
-export enum DraftStatus {
-  DRAFT = 'draft',
-  SENT = 'sent',
-}
+export const SendStatus = {
+  Pending: 'pending',
+  Sending: 'sending',
+  Success: 'success',
+  Failed: 'failed',
+} as const
+
+export type SendStatus = (typeof SendStatus)[keyof typeof SendStatus]
+
+export const BroadcastStatus = {
+  Queued: 'queued',
+  InProgress: 'in_progress',
+  Completed: 'completed',
+  PartialFailure: 'partial_failure',
+  Failed: 'failed',
+} as const
+
+export type BroadcastStatus = (typeof BroadcastStatus)[keyof typeof BroadcastStatus]
+
+export const UserRole = {
+  Admin: 'admin',
+  User: 'user',
+  ReadOnly: 'readonly',
+} as const
+
+export type UserRole = (typeof UserRole)[keyof typeof UserRole]
+
+export const DraftStatus = {
+  Draft: 'draft',
+  Sent: 'sent',
+} as const
+
+export type DraftStatus = (typeof DraftStatus)[keyof typeof DraftStatus]
 
 // ============= Core Entities =============
 

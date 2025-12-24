@@ -12,6 +12,7 @@ import type {
   CreateCategoryDto,
   UpdateCategoryDto,
 } from '@/types/models'
+import { SendStatus, BroadcastStatus, DraftStatus } from '@/types/models'
 import { mockGroups, mockCategories, mockDrafts, mockBroadcastRecords, currentUser } from './data'
 
 const API_BASE = '/api'
@@ -134,9 +135,14 @@ export const handlers = [
         )
       }
 
+      const existing = mockCategories[index]!
       mockCategories[index] = {
-        ...mockCategories[index],
-        ...body,
+        id: existing.id,
+        createdBy: existing.createdBy,
+        createdAt: existing.createdAt,
+        name: body.name ?? existing.name,
+        color: body.color ?? existing.color,
+        description: body.description ?? existing.description,
         updatedAt: new Date(),
       }
 
@@ -188,12 +194,12 @@ export const handlers = [
         return {
           groupId,
           groupName: group?.name || 'Unknown Group',
-          status: 'success' as const,
+          status: SendStatus.Success,
           sentAt: new Date(),
           telegramMessageId: Math.floor(Math.random() * 100000),
         }
       }),
-      overallStatus: 'completed' as const,
+      overallStatus: BroadcastStatus.Completed,
       createdAt: new Date(),
       completedAt: new Date(),
     }
@@ -219,7 +225,7 @@ export const handlers = [
     await delay(200)
     const response: ApiResponse<Draft[]> = {
       success: true,
-      data: mockDrafts.filter((d) => d.status === 'draft'),
+      data: mockDrafts.filter((d) => d.status === DraftStatus.Draft),
     }
     return HttpResponse.json(response)
   }),
@@ -239,7 +245,7 @@ export const handlers = [
       createdBy: currentUser.id,
       createdAt: new Date(),
       updatedAt: new Date(),
-      status: 'draft' as const,
+      status: DraftStatus.Draft,
       lastModifiedBy: currentUser.id,
     }
 
@@ -265,9 +271,18 @@ export const handlers = [
         )
       }
 
+      const existing = mockDrafts[index]!
       mockDrafts[index] = {
-        ...mockDrafts[index],
-        ...body,
+        id: existing.id,
+        createdBy: existing.createdBy,
+        createdAt: existing.createdAt,
+        status: existing.status,
+        broadcastRecordId: existing.broadcastRecordId,
+        title: body.title ?? existing.title,
+        content: body.content ?? existing.content,
+        parseMode: body.parseMode ?? existing.parseMode,
+        selectedGroupIds: body.selectedGroupIds ?? existing.selectedGroupIds,
+        attachments: body.attachments ?? existing.attachments,
         updatedAt: new Date(),
         lastModifiedBy: currentUser.id,
       }
