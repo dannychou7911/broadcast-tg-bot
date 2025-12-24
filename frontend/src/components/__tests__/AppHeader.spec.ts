@@ -30,9 +30,13 @@ describe('AppHeader.vue', () => {
       history: createMemoryHistory(),
       routes: [
         { path: '/', component: { template: '<div>Home</div>' } },
-        { path: '/login', component: { template: '<div>Login</div>' } },
+        { path: '/login', name: 'login', component: { template: '<div>Login</div>' } },
       ],
     })
+
+    // 先導航到初始路由，避免測試時的路由錯誤
+    await router.push('/')
+    await router.isReady()
 
     const wrapper = mount(AppHeader, {
       global: {
@@ -42,10 +46,12 @@ describe('AppHeader.vue', () => {
 
     const authStore = useAuthStore()
     const logoutSpy = vi.spyOn(authStore, 'logout')
+    const pushSpy = vi.spyOn(router, 'push')
 
     const logoutButton = wrapper.find('button')
     await logoutButton.trigger('click')
 
     expect(logoutSpy).toHaveBeenCalled()
+    expect(pushSpy).toHaveBeenCalledWith({ name: 'login' })
   })
 })

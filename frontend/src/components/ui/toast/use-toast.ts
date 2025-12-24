@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 
 const TOAST_LIMIT = 5
-const TOAST_REMOVE_DELAY = 1000000
+const TOAST_REMOVE_DELAY = 5000
 
 export type ToastProps = {
   id: string
