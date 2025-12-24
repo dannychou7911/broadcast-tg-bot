@@ -1,5 +1,29 @@
 <script setup lang="ts">
-// 登入頁面 - Phase 1.7 實作
+import { ref } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const router = useRouter()
+const route = useRoute()
+const authStore = useAuthStore()
+
+const username = ref('admin')
+const password = ref('admin123')
+
+const handleLogin = async () => {
+  authStore.clearError()
+
+  const success = await authStore.login({
+    username: username.value,
+    password: password.value,
+  })
+
+  if (success) {
+    // 登入成功，跳轉到原本要去的頁面或首頁
+    const redirect = (route.query.redirect as string) || '/broadcast'
+    router.push(redirect)
+  }
+}
 </script>
 
 <template>
@@ -9,30 +33,46 @@
         <h2 class="text-3xl font-bold text-gray-900">登入系統</h2>
         <p class="mt-2 text-sm text-gray-600">Telegram 群組廣播系統</p>
       </div>
-      <div class="mt-8 space-y-4">
+
+      <form class="mt-8 space-y-4" @submit.prevent="handleLogin">
         <div>
           <label class="block text-sm font-medium text-gray-700">帳號</label>
           <input
+            v-model="username"
             type="text"
+            required
             class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
             placeholder="admin"
           />
         </div>
+
         <div>
           <label class="block text-sm font-medium text-gray-700">密碼</label>
           <input
+            v-model="password"
             type="password"
+            required
             class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
             placeholder="••••••••"
           />
         </div>
+
+        <!-- 錯誤訊息 -->
+        <div v-if="authStore.error" class="rounded-md bg-red-50 p-3">
+          <p class="text-sm text-red-800">{{ authStore.error }}</p>
+        </div>
+
         <button
-          class="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          type="submit"
+          :disabled="authStore.isLoading"
+          class="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          登入
+          <span v-if="authStore.isLoading">登入中...</span>
+          <span v-else>登入</span>
         </button>
+
         <p class="text-center text-xs text-gray-500">開發提示：帳號 admin / 密碼 admin123</p>
-      </div>
+      </form>
     </div>
   </div>
 </template>

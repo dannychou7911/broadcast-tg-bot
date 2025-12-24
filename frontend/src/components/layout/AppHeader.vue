@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
-const router = useRouter()
+const authStore = useAuthStore()
 
-const handleLogout = () => {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem('auth_token')
-  }
-  router.push('/login')
+const handleLogout = async () => {
+  await authStore.logout()
 }
 </script>
 

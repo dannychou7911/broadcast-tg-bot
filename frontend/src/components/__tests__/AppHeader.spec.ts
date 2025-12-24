@@ -1,9 +1,15 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import AppHeader from '../layout/AppHeader.vue'
 import { createRouter, createMemoryHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 describe('AppHeader.vue', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
   it('renders header title', () => {
     const router = createRouter({
       history: createMemoryHistory(),
@@ -34,12 +40,12 @@ describe('AppHeader.vue', () => {
       },
     })
 
-    // 模擬 localStorage
-    const removeItemSpy = vi.spyOn(Storage.prototype, 'removeItem')
+    const authStore = useAuthStore()
+    const logoutSpy = vi.spyOn(authStore, 'logout')
 
     const logoutButton = wrapper.find('button')
     await logoutButton.trigger('click')
 
-    expect(removeItemSpy).toHaveBeenCalledWith('auth_token')
+    expect(logoutSpy).toHaveBeenCalled()
   })
 })

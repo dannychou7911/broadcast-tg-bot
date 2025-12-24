@@ -6,6 +6,7 @@ import pinia from './stores'
 import { setupRouterGuards } from './router/guards'
 import { startMockServiceWorker } from './services/mock/browser'
 import { i18n } from './i18n'
+import { useAuthStore } from './stores/auth'
 
 // 啟動 Mock Service Worker (開發環境)
 startMockServiceWorker().then(() => {
@@ -18,6 +19,10 @@ startMockServiceWorker().then(() => {
   app.use(pinia)
   app.use(router)
   app.use(i18n)
+
+  // 初始化認證狀態
+  const authStore = useAuthStore()
+  authStore.initAuth()
 
   app.mount('#app')
 })
