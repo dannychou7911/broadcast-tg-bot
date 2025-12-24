@@ -1,0 +1,61 @@
+{
+  "common": {
+    "confirm": "確認",
+    "cancel": "取消",
+    "save": "儲存",
+    "delete": "刪除",
+    "edit": "編輯",
+    "search": "搜尋",
+    "loading": "載入中...",
+    "error": "錯誤",
+    "success": "成功"
+  },
+  "auth": {
+    "login": "登入",
+    "logout": "登出",
+    "username": "帳號",
+    "password": "密碼",
+    "loginSuccess": "登入成功",
+    "loginFailed": "登入失敗",
+    "invalidCredentials": "帳號或密碼錯誤"
+  },
+  "nav": {
+    "broadcast": "廣播發送",
+    "groups": "群組管理",
+    "drafts": "草稿箱",
+    "history": "發送歷史"
+  },
+  "broadcast": {
+    "title": "廣播發送",
+    "message": "訊息內容",
+    "selectGroups": "選擇群組",
+    "send": "發送",
+    "saveDraft": "儲存草稿",
+    "sendSuccess": "發送成功",
+    "sendFailed": "發送失敗"
+  },
+  "groups": {
+    "title": "群組管理",
+    "groupName": "群組名稱",
+    "memberCount": "成員數",
+    "category": "分類",
+    "addGroup": "新增群組",
+    "editGroup": "編輯群組",
+    "deleteGroup": "刪除群組"
+  },
+  "drafts": {
+    "title": "草稿箱",
+    "draftName": "草稿名稱",
+    "createdAt": "建立時間",
+    "updatedAt": "更新時間",
+    "loadDraft": "載入草稿",
+    "deleteDraft": "刪除草稿"
+  },
+  "history": {
+    "title": "發送歷史",
+    "sentAt": "發送時間",
+    "targetGroups": "目標群組",
+    "status": "狀態",
+    "viewDetail": "查看詳情"
+  }
+}

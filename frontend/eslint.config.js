@@ -28,6 +28,13 @@ export default tseslint.config(
     plugins: {
       prettier: pluginPrettier,
     },
+    languageOptions: {
+      globals: {
+        localStorage: 'readonly',
+        window: 'readonly',
+        document: 'readonly',
+      },
+    },
     rules: {
       ...configPrettier.rules,
       'prettier/prettier': 'error',

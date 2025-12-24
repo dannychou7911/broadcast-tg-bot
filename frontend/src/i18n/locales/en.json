@@ -1,0 +1,61 @@
+{
+  "common": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "username": "Username",
+    "password": "Password",
+    "loginSuccess": "Login successful",
+    "loginFailed": "Login failed",
+    "invalidCredentials": "Invalid username or password"
+  },
+  "nav": {
+    "broadcast": "Broadcast",
+    "groups": "Groups",
+    "drafts": "Drafts",
+    "history": "History"
+  },
+  "broadcast": {
+    "title": "Broadcast",
+    "message": "Message",
+    "selectGroups": "Select Groups",
+    "send": "Send",
+    "saveDraft": "Save Draft",
+    "sendSuccess": "Sent successfully",
+    "sendFailed": "Failed to send"
+  },
+  "groups": {
+    "title": "Groups",
+    "groupName": "Group Name",
+    "memberCount": "Members",
+    "category": "Category",
+    "addGroup": "Add Group",
+    "editGroup": "Edit Group",
+    "deleteGroup": "Delete Group"
+  },
+  "drafts": {
+    "title": "Drafts",
+    "draftName": "Draft Name",
+    "createdAt": "Created",
+    "updatedAt": "Updated",
+    "loadDraft": "Load Draft",
+    "deleteDraft": "Delete Draft"
+  },
+  "history": {
+    "title": "History",
+    "sentAt": "Sent At",
+    "targetGroups": "Target Groups",
+    "status": "Status",
+    "viewDetail": "View Detail"
+  }
+}
