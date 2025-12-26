@@ -34,6 +34,11 @@ api.interceptors.response.use(
 
       switch (status) {
         case 401:
+          // 如果是登入請求失敗，不要重新導向
+          if (error.config?.url?.includes('/auth/login')) {
+            console.error('Login failed - invalid credentials')
+            break
+          }
           console.error('Unauthorized - redirecting to login')
           // Clear token and redirect to login
           localStorage.removeItem('auth_token')

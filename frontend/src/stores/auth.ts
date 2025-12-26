@@ -35,11 +35,17 @@ export const useAuthStore = defineStore('auth', () => {
 
         return true
       } else {
-        error.value = 'Login failed'
+        error.value = response.data.error?.message || 'Login failed'
         return false
       }
     } catch (err) {
-      error.value = err instanceof Error ? err.message : '登入時發生錯誤'
+      // 處理 401 錯誤（帳號密碼錯誤）
+      if (err && typeof err === 'object' && 'response' in err) {
+        const axiosError = err as { response?: { data?: { error?: { message?: string } } } }
+        error.value = axiosError.response?.data?.error?.message || '登入時發生錯誤'
+      } else {
+        error.value = err instanceof Error ? err.message : '登入時發生錯誤'
+      }
       return false
     } finally {
       isLoading.value = false
