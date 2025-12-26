@@ -197,6 +197,10 @@ export const useBroadcastStore = defineStore('broadcast', () => {
     sendingResults.value = []
   }
 
+  function clearSendingResults() {
+    sendingResults.value = []
+  }
+
   async function loadHistory() {
     logger.info('[BroadcastStore] 開始載入廣播歷史記錄')
     isLoadingHistory.value = true

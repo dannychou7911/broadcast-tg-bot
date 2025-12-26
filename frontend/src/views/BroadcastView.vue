@@ -3,7 +3,6 @@ import { ref, onMounted, computed, watch } from 'vue'
 import MainLayout from '@/components/layout/MainLayout.vue'
 import GroupSelector from '@/components/broadcast/GroupSelector.vue'
 import MessageEditor from '@/components/broadcast/MessageEditor.vue'
-import MessagePreview from '@/components/broadcast/MessagePreview.vue'
 import SendingProgress from '@/components/broadcast/SendingProgress.vue'
 import { useBroadcastStore } from '@/stores/broadcast'
 import { useGroupsStore } from '@/stores/groups'
@@ -67,15 +66,19 @@ const handleSend = async () => {
     return
   }
 
+  // 儲存群組數量（在清空前）
+  const groupCount = broadcastStore.selectedGroupCount
   const success = await broadcastStore.sendBroadcast()
 
   if (success) {
-    // 發送成功，清空選擇的群組和表單
+    // 發送成功，清空所有狀態
+    broadcastStore.clearMessage()
+    broadcastStore.setSelectedGroups([])
     selectedGroupIds.value = []
     resetForm()
     toast({
       title: '發送成功',
-      description: `已成功發送至 ${broadcastStore.selectedGroupCount} 個群組`,
+      description: `已成功發送至 ${groupCount} 個群組`,
     })
   }
 }
@@ -84,6 +87,11 @@ const handleClear = () => {
   broadcastStore.clearAll()
   selectedGroupIds.value = []
   resetForm()
+}
+
+// 關閉發送進度
+const handleCloseProgress = () => {
+  broadcastStore.clearSendingResults()
 }
 
 const handleRetry = async (groupIds: string[]) => {
@@ -126,16 +134,9 @@ const handleRetry = async (groupIds: string[]) => {
         <!-- 左側：群組選擇器 -->
         <GroupSelector v-model="selectedGroupIds" @update:model-value="handleGroupSelection" />
 
-        <!-- 右側：訊息編輯器與預覽 -->
-        <div class="space-y-6">
+        <!-- 右側：訊息編輯器 -->
+        <div>
           <MessageEditor @send="handleSend" @clear="handleClear" />
-
-          <!-- 訊息預覽 (僅在有內容時顯示) -->
-          <MessagePreview
-            v-if="broadcastStore.message"
-            :message="broadcastStore.message"
-            :parse-mode="broadcastStore.parseMode"
-          />
         </div>
       </div>
 
@@ -145,6 +146,7 @@ const handleRetry = async (groupIds: string[]) => {
         :results="broadcastStore.sendingResults"
         :is-active="broadcastStore.isSending"
         @retry="handleRetry"
+        @close="handleCloseProgress"
       />
     </div>
   </MainLayout>

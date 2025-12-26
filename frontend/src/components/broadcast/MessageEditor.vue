@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useBroadcastStore } from '@/stores/broadcast'
 import { MessageParseMode } from '@/types/models'
 import { markdownFormatters } from '@/utils/markdown'
+import MessagePreview from './MessagePreview.vue'
 
 const props = defineProps<{
   disabled?: boolean
@@ -66,6 +67,12 @@ const charWarning = computed(() => {
   if (charCount.value > maxChars) return 'error'
   if (charCount.value > maxChars * 0.9) return 'warning'
   return 'normal'
+})
+
+// 轉換 parseMode 為首字母大寫格式
+const parseMode = computed(() => {
+  const mode = broadcastStore.parseMode
+  return (mode.charAt(0).toUpperCase() + mode.slice(1)) as 'Plain' | 'Markdown' | 'HTML'
 })
 </script>
 
@@ -199,6 +206,11 @@ const charWarning = computed(() => {
           ⚠️ 訊息長度超過 Telegram 限制 ({{ maxChars }} 字元)，請縮短內容
         </p>
       </div>
+    </div>
+
+    <!-- 訊息預覽 (僅在有內容時顯示) -->
+    <div v-if="broadcastStore.message" class="border-t border-gray-200 px-6 py-4">
+      <MessagePreview :message="broadcastStore.message" :parse-mode="parseMode" />
     </div>
 
     <!-- 底部操作列 -->

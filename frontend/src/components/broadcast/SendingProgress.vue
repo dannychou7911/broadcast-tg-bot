@@ -96,9 +96,27 @@ const getStatusClass = (status: SendStatus) => {
     <div class="border-b border-gray-200 px-6 py-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-semibold text-gray-900">發送進度</h3>
-        <div v-if="props.isActive" class="flex items-center gap-2 text-sm">
-          <div class="h-2 w-2 animate-pulse rounded-full bg-blue-600" aria-label="發送中" />
-          <span class="font-medium text-blue-700">發送中...</span>
+        <div class="flex items-center gap-3">
+          <div v-if="props.isActive" class="flex items-center gap-2 text-sm">
+            <div class="h-2 w-2 animate-pulse rounded-full bg-blue-600" aria-label="發送中" />
+            <span class="font-medium text-blue-700">發送中...</span>
+          </div>
+          <!-- 關閉按鈕（僅在發送完成時顯示） -->
+          <button
+            v-if="!props.isActive && stats.completed === stats.total"
+            class="rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+            @click="emit('close')"
+            title="關閉發送進度"
+          >
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
         </div>
       </div>
     </div>
