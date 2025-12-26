@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useBroadcastStore } from '@/stores/broadcast'
 import { MessageParseMode } from '@/types/models'
+import { markdownFormatters } from '@/utils/markdown'
 
 const props = defineProps<{
   disabled?: boolean
@@ -13,6 +14,48 @@ const emit = defineEmits<{
 }>()
 
 const broadcastStore = useBroadcastStore()
+const textareaRef = ref<HTMLTextAreaElement | null>(null)
+
+// Markdown 工具列按鈕
+const markdownTools = [
+  { name: 'bold', label: '粗體', icon: 'B', shortcut: '⌘B' },
+  { name: 'italic', label: '斜體', icon: 'I', shortcut: '⌘I' },
+  { name: 'code', label: '程式碼', icon: '</>', shortcut: '⌘E' },
+  { name: 'codeBlock', label: '程式碼區塊', icon: '{ }', shortcut: '⌘⇧E' },
+  { name: 'link', label: '連結', icon: '🔗', shortcut: '⌘K' },
+  { name: 'quote', label: '引用', icon: '❝', shortcut: '⌘⇧.' },
+  { name: 'strikethrough', label: '刪除線', icon: 'S̶', shortcut: '⌘⇧X' },
+] as const
+
+// 套用 Markdown 格式
+const applyMarkdown = (
+  toolName: 'bold' | 'italic' | 'code' | 'codeBlock' | 'link' | 'quote' | 'strikethrough'
+) => {
+  if (!textareaRef.value) return
+
+  const textarea = textareaRef.value
+  const start = textarea.selectionStart
+  const end = textarea.selectionEnd
+  const selectedText = broadcastStore.message.substring(start, end)
+
+  const formatter = markdownFormatters[toolName]
+  const formattedText = formatter(selectedText)
+
+  // 更新訊息內容
+  const newMessage =
+    broadcastStore.message.substring(0, start) +
+    formattedText.text +
+    broadcastStore.message.substring(end)
+
+  broadcastStore.setMessage(newMessage)
+
+  // 恢復游標位置
+  setTimeout(() => {
+    textarea.focus()
+    const newCursorPos = start + formattedText.cursorOffset
+    textarea.setSelectionRange(newCursorPos, newCursorPos)
+  }, 0)
+}
 
 // 格式按鈕配置
 const formatButtons = [
@@ -99,9 +142,33 @@ const charWarning = computed(() => {
       </div>
     </div>
 
+    <!-- Markdown 工具列 (僅在 Markdown 模式下顯示) -->
+    <div
+      v-if="broadcastStore.parseMode === MessageParseMode.Markdown"
+      class="border-b border-gray-200 bg-gray-50 px-6 py-3"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-gray-700">格式工具：</span>
+        <div class="flex flex-wrap gap-1">
+          <button
+            v-for="tool in markdownTools"
+            :key="tool.name"
+            :title="`${tool.label} (${tool.shortcut})`"
+            class="flex items-center gap-1 rounded-md bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-gray-300 transition-all hover:bg-gray-100 hover:ring-gray-400 disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="props.disabled"
+            @click="applyMarkdown(tool.name)"
+          >
+            <span class="font-semibold">{{ tool.icon }}</span>
+            <span class="hidden sm:inline">{{ tool.label }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- 訊息編輯區 -->
     <div class="flex-1 overflow-y-auto px-6 py-4">
       <textarea
+        ref="textareaRef"
         v-model="broadcastStore.message"
         rows="12"
         placeholder="輸入訊息內容..."

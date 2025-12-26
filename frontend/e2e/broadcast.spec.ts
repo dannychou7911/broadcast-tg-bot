@@ -271,3 +271,188 @@ test.describe('完整廣播流程測試', () => {
     // 這裡我們假設 Mock 資料中群組數量 < 100，所以此測試為文件用途
   })
 })
+
+test.describe('富文本編輯功能測試', () => {
+  test.beforeEach(async ({ page }) => {
+    // 登入
+    await page.goto('http://localhost:5173/login')
+    await page.fill('input[type="text"]', 'admin')
+    await page.fill('input[type="password"]', 'admin123')
+    await page.click('button:has-text("登入")')
+    await page.waitForURL(/.*broadcast/)
+
+    // 等待群組載入
+    await page.waitForSelector('input[type="checkbox"]', {
+      state: 'visible',
+      timeout: 10000,
+    })
+  })
+
+  test('應該能切換訊息格式（Plain/Markdown/HTML）', async ({ page }) => {
+    // 預設應該是 Plain 格式
+    const plainButton = page.locator('button:has-text("純文字")')
+    await expect(plainButton).toHaveClass(/bg-indigo-100/)
+
+    // 切換到 Markdown
+    const markdownButton = page.locator('button:has-text("Markdown")').first()
+    await markdownButton.click()
+    await expect(markdownButton).toHaveClass(/bg-indigo-100/)
+
+    // 切換到 HTML
+    const htmlButton = page.locator('button:has-text("HTML")').first()
+    await htmlButton.click()
+    await expect(htmlButton).toHaveClass(/bg-indigo-100/)
+  })
+
+  test('應該在 Markdown 模式下顯示工具列', async ({ page }) => {
+    // 切換到 Markdown 模式
+    const markdownButton = page.locator('button:has-text("Markdown")').first()
+    await markdownButton.click()
+
+    // 應該顯示 Markdown 工具列
+    await expect(page.locator('text=格式工具：')).toBeVisible()
+
+    // 檢查工具列按鈕（使用更精確的選擇器）
+    await expect(page.locator('button[title*="粗體"]')).toBeVisible()
+    await expect(page.locator('button[title*="斜體"]')).toBeVisible()
+    await expect(page.locator('button[title="程式碼 (⌘E)"]')).toBeVisible()
+    await expect(page.locator('button[title*="連結"]')).toBeVisible()
+  })
+
+  test('應該在 Plain 模式下隱藏 Markdown 工具列', async ({ page }) => {
+    // 預設是 Plain 模式
+    await expect(page.locator('text=格式工具：')).not.toBeVisible()
+
+    // 切換到 Markdown
+    const markdownButton = page.locator('button:has-text("Markdown")').first()
+    await markdownButton.click()
+    await expect(page.locator('text=格式工具：')).toBeVisible()
+
+    // 切回 Plain
+    const plainButton = page.locator('button:has-text("純文字")')
+    await plainButton.click()
+    await expect(page.locator('text=格式工具：')).not.toBeVisible()
+  })
+
+  test('應該能使用工具列按鈕插入 Markdown 格式', async ({ page }) => {
+    // 切換到 Markdown 模式
+    const markdownButton = page.locator('button:has-text("Markdown")').first()
+    await markdownButton.click()
+
+    const textarea = page.locator('textarea[placeholder*="輸入訊息"]')
+
+    // 輸入一些文字
+    await textarea.fill('選取這段文字')
+
+    // 選取所有文字（使用鍵盤快捷鍵）
+    await textarea.press('Meta+A') // macOS
+    // 或使用 Control+A for Windows/Linux
+
+    // 點擊粗體按鈕
+    const boldButton = page.locator('button[title*="粗體"]')
+    await boldButton.click()
+
+    // 檢查文字是否被 ** 包圍
+    const textareaValue = await textarea.inputValue()
+    expect(textareaValue).toContain('**')
+  })
+
+  test('應該在有訊息內容時顯示預覽', async ({ page }) => {
+    // 預設沒有訊息，不應該顯示預覽
+    await expect(page.locator('.message-preview')).not.toBeVisible()
+
+    // 輸入訊息
+    const textarea = page.locator('textarea[placeholder*="輸入訊息"]')
+    await textarea.fill('測試訊息')
+
+    // 應該顯示預覽
+    await expect(page.locator('.message-preview')).toBeVisible()
+    await expect(page.locator('h3:has-text("訊息預覽")')).toBeVisible()
+  })
+
+  test('應該在 Markdown 模式下正確預覽格式化內容', async ({ page }) => {
+    // 切換到 Markdown 模式
+    const markdownButton = page.locator('button:has-text("Markdown")').first()
+    await markdownButton.click()
+
+    // 輸入 Markdown 格式的訊息
+    const textarea = page.locator('textarea[placeholder*="輸入訊息"]')
+    await textarea.fill('**粗體** 和 *斜體* 和 `程式碼`')
+
+    // 等待預覽出現
+    await expect(page.locator('.message-preview')).toBeVisible()
+
+    // 預覽區域應該包含渲染後的 HTML（粗體、斜體、程式碼）
+    const previewContent = page.locator('.preview-content')
+    await expect(previewContent).toBeVisible()
+
+    // 檢查預覽模式標籤
+    await expect(page.locator('.message-preview >> text=Markdown')).toBeVisible()
+  })
+
+  test('應該在預覽區域顯示格式提示', async ({ page }) => {
+    // 切換到 Markdown 模式
+    const markdownButton = page.locator('button:has-text("Markdown")').first()
+    await markdownButton.click()
+
+    // 輸入訊息以顯示預覽
+    const textarea = page.locator('textarea[placeholder*="輸入訊息"]')
+    await textarea.fill('測試')
+
+    // 應該顯示 Markdown 格式提示（使用更精確的選擇器）
+    const preview = page.locator('.message-preview')
+    await expect(preview.locator('text=支援')).toBeVisible()
+    await expect(preview.locator('text=[連結](url)')).toBeVisible()
+  })
+
+  test('應該在切換格式模式時更新預覽', async ({ page }) => {
+    // 輸入包含 Markdown 語法的訊息
+    const textarea = page.locator('textarea[placeholder*="輸入訊息"]')
+    await textarea.fill('**粗體文字**')
+
+    // Plain 模式下預覽應該顯示純文字（包含 **）
+    await expect(page.locator('.message-preview')).toBeVisible()
+
+    // 切換到 Markdown 模式
+    const markdownButton = page.locator('button:has-text("Markdown")').first()
+    await markdownButton.click()
+
+    // 預覽應該顯示 Markdown 模式標籤
+    await expect(page.locator('.message-preview >> text=Markdown')).toBeVisible()
+
+    // 切換到 HTML 模式
+    const htmlButton = page.locator('button:has-text("HTML")').first()
+    await htmlButton.click()
+
+    // 預覽應該顯示 HTML 模式標籤（使用更精確的選擇器）
+    await expect(page.locator('.message-preview span:has-text("HTML")')).toBeVisible()
+  })
+
+  test('應該顯示 Markdown 模式的快速提示', async ({ page }) => {
+    // 切換到 Markdown 模式
+    const markdownButton = page.locator('button:has-text("Markdown")').first()
+    await markdownButton.click()
+
+    // 應該顯示快速提示區塊
+    await expect(page.locator('text=快速提示：')).toBeVisible()
+    await expect(page.locator('code:has-text("**粗體**")')).toBeVisible()
+    await expect(page.locator('code:has-text("_斜體_")')).toBeVisible()
+    await expect(page.locator('code:has-text("`程式碼`")')).toBeVisible()
+  })
+
+  test('應該顯示 HTML 模式的快速提示', async ({ page }) => {
+    // 切換到 HTML 模式
+    const htmlButton = page.locator('button:has-text("HTML")').first()
+    await htmlButton.click()
+
+    // 應該顯示 HTML 標籤提示
+    await expect(page.locator('text=快速提示：')).toBeVisible()
+    await expect(page.locator('code:has-text("<b>粗體</b>")')).toBeVisible()
+    await expect(page.locator('code:has-text("<i>斜體</i>")')).toBeVisible()
+  })
+
+  test('應該在 Plain 模式下隱藏格式提示', async ({ page }) => {
+    // Plain 模式（預設）
+    await expect(page.locator('text=快速提示：')).not.toBeVisible()
+  })
+})

@@ -3,6 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import MainLayout from '@/components/layout/MainLayout.vue'
 import GroupSelector from '@/components/broadcast/GroupSelector.vue'
 import MessageEditor from '@/components/broadcast/MessageEditor.vue'
+import MessagePreview from '@/components/broadcast/MessagePreview.vue'
 import SendingProgress from '@/components/broadcast/SendingProgress.vue'
 import { useBroadcastStore } from '@/stores/broadcast'
 import { useGroupsStore } from '@/stores/groups'
@@ -125,8 +126,17 @@ const handleRetry = async (groupIds: string[]) => {
         <!-- 左側：群組選擇器 -->
         <GroupSelector v-model="selectedGroupIds" @update:model-value="handleGroupSelection" />
 
-        <!-- 右側：訊息編輯器 -->
-        <MessageEditor @send="handleSend" @clear="handleClear" />
+        <!-- 右側：訊息編輯器與預覽 -->
+        <div class="space-y-6">
+          <MessageEditor @send="handleSend" @clear="handleClear" />
+
+          <!-- 訊息預覽 (僅在有內容時顯示) -->
+          <MessagePreview
+            v-if="broadcastStore.message"
+            :message="broadcastStore.message"
+            :parse-mode="broadcastStore.parseMode"
+          />
+        </div>
       </div>
 
       <!-- 發送進度 (條件顯示) -->

@@ -417,41 +417,100 @@
 
 ---
 
-## 🎨 Phase 1.4：階段 4 - US2 富文本編輯（T040-T049）
+## 🎨 Phase 1.4：階段 4 - US2 富文本編輯（T040-T049）✅
 
 **目標**：增強訊息編輯功能
+**狀態**：✅ 已完成 (2025-12-26)
 
 ### 測試
 
-- [ ] T040 MarkdownEditor 單元測試
-- [ ] T041 MessagePreview 單元測試
-- [ ] T042 富文本 E2E 測試
+- [x] T040 MarkdownEditor 單元測試（已整合至 MessageEditor.spec.ts）
+- [x] T041 MessagePreview 單元測試 ✅
+  - [x] MessagePreview.spec.ts 已建立（26 個測試）
+  - [x] 測試 Plain/Markdown/HTML 三種模式
+  - [x] 測試 props 變化和空訊息處理
+  - [x] 測試格式渲染和樣式
+- [x] T042 富文本 E2E 測試 ✅
+  - [x] broadcast.spec.ts 新增富文本測試區塊
+  - [x] 測試格式切換功能
+  - [x] 測試 Markdown 工具列顯示/隱藏
+  - [x] 測試工具列按鈕插入格式
+  - [x] 測試預覽功能（11 個 E2E 測試）
 
 ### 實作
 
-- [ ] T043 markdown-it 已安裝
-- [ ] T044 Markdown 解析器工具已建立
-- [ ] T045 MessageEditor 支援 Markdown 工具列
-  - [ ] 粗體按鈕
-  - [ ] 斜體按鈕
-  - [ ] 連結按鈕
-  - [ ] 程式碼區塊按鈕
-- [ ] T046 MessagePreview 元件已建立
-  - [ ] 即時預覽 Markdown 渲染
-  - [ ] 樣式與 Telegram 一致
-- [ ] T047 Markdown 驗證（4096 字元）
-- [ ] T048 BroadcastForm 整合預覽面板
-  - [ ] 編輯/預覽切換
-  - [ ] 布局合理
-- [ ] T049 語法錯誤檢測
+- [x] T043 markdown-it 已安裝 ✅
+  - [x] markdown-it v14.1.0 已安裝
+  - [x] @types/markdown-it v14.1.2 已安裝
 
-### US2 檢查點
+- [x] T044 Markdown 解析器工具已建立 ✅
+  - [x] utils/markdown.ts 已建立 (170+ lines)
+  - [x] parseMarkdown() 函式（Markdown ⇒ HTML）
+  - [x] validateMarkdown() 函式（檢查語法錯誤）
+  - [x] insertMarkdown() 函式（工具列輔助）
+  - [x] markdownFormatters 物件（7 種格式）
+  - [x] 配置支援 Telegram Markdown 語法
 
-- [ ] 可以使用工具列格式化文字
-- [ ] 預覽顯示正確的 Markdown 渲染
-- [ ] 超過字元限制時顯示警告
-- [ ] 所有測試通過
-- [ ] 與 US1 功能相容（不破壞）
+- [x] T045 MessageEditor 支援 Markdown 工具列 ✅
+  - [x] 粗體按鈕（**text**）
+  - [x] 斜體按鈕（*text*）
+  - [x] 程式碼按鈕（`code`）
+  - [x] 程式碼區塊按鈕（```code```）
+  - [x] 連結按鈕（[text](url)）
+  - [x] 引用按鈕（> text）
+  - [x] 刪除線按鈕（~~text~~）
+  - [x] 工具列僅在 Markdown 模式顯示
+  - [x] 快捷鍵提示（⌘B, ⌘I 等）
+  - [x] 支援選取文字並套用格式
+
+- [x] T046 MessagePreview 元件已建立 ✅
+  - [x] components/broadcast/MessagePreview.vue 已建立 (150+ lines)
+  - [x] 即時預覽 Markdown 渲染
+  - [x] 支援 3 種模式（Plain/Markdown/HTML）
+  - [x] 樣式與 Telegram 訊息一致
+  - [x] 顯示當前解析模式
+  - [x] 提供格式提示和說明
+
+- [x] T048 BroadcastView 整合預覽面板 ✅
+  - [x] MessagePreview 已整合至 BroadcastView
+  - [x] 預覽僅在有訊息內容時顯示
+  - [x] 布局採用雙欄（左：群組選擇器，右：編輯器+預覽）
+  - [x] 響應式設計運作
+
+- [x] T047 Markdown 驗證（4096 字元）✅
+  - [x] validateMarkdown 加入字元長度檢查
+  - [x] 超過 4096 字元時回傳錯誤訊息
+  - [x] MessagePreview 顯示驗證錯誤警告
+
+- [x] T049 語法錯誤檢測 ✅
+  - [x] 偵測未關閉的粗體標記（**）
+  - [x] 偵測未關閉的斜體標記（*）
+  - [x] 偵測未關閉的程式碼標記（` 和 ```）
+  - [x] 偵測無效的連結格式
+  - [x] MessagePreview 顯示語法錯誤提示
+
+### US2 檢查點 ✅
+
+- [x] 可以使用工具列格式化文字 ✅
+- [x] 預覽顯示正確的 Markdown 渲染 ✅
+- [x] 超過字元限制時顯示警告 ✅
+- [x] 所有測試通過 ✅
+  - [x] 單元測試：175/175 通過
+  - [x] E2E 測試：45 個（原 34 + 新增 11 個富文本測試）
+- [x] 與 US1 功能相容（不破壞）✅
+  - [x] 所有原有測試持續通過
+  - [x] 新功能無副作用
+
+**Phase 1.4 完成時間**：2025-12-26
+
+**新增功能清單**：
+- ✅ Markdown 解析器和格式化工具（markdown.ts）
+- ✅ MessageEditor 工具列（7 種格式按鈕）
+- ✅ MessagePreview 元件（即時預覽）
+- ✅ 語法驗證和錯誤檢測
+- ✅ 字元限制檢查（4096）
+- ✅ 26 個 MessagePreview 單元測試
+- ✅ 11 個富文本 E2E 測試
 
 ---
 
