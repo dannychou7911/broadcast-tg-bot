@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useFormValidation } from '@/composables/useFormValidation'
+import { loginSchema } from '@/schemas/validation'
 
 const router = useRouter()
 const route = useRoute()
@@ -10,8 +12,32 @@ const authStore = useAuthStore()
 const username = ref('admin')
 const password = ref('admin123')
 
+// 表單驗證
+const { errors, setFieldValue, validate } = useFormValidation(loginSchema, {
+  username: 'admin',
+  password: 'admin123',
+})
+
+// 同步輸入到驗證表單
+const updateUsername = (value: string) => {
+  username.value = value
+  setFieldValue('username', value)
+}
+
+const updatePassword = (value: string) => {
+  password.value = value
+  setFieldValue('password', value)
+}
+
 const handleLogin = async () => {
   authStore.clearError()
+
+  // 驗證表單
+  const { valid } = await validate()
+
+  if (!valid) {
+    return
+  }
 
   const success = await authStore.login({
     username: username.value,
@@ -38,23 +64,33 @@ const handleLogin = async () => {
         <div>
           <label class="block text-sm font-medium text-gray-700">帳號</label>
           <input
-            v-model="username"
+            :value="username"
             type="text"
             required
             class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+            :class="{ 'border-red-500': errors.username }"
             placeholder="admin"
+            @input="updateUsername(($event.target as HTMLInputElement).value)"
           />
+          <p v-if="errors.username" class="mt-1 text-sm text-red-600">
+            {{ errors.username }}
+          </p>
         </div>
 
         <div>
           <label class="block text-sm font-medium text-gray-700">密碼</label>
           <input
-            v-model="password"
+            :value="password"
             type="password"
             required
             class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+            :class="{ 'border-red-500': errors.password }"
             placeholder="••••••••"
+            @input="updatePassword(($event.target as HTMLInputElement).value)"
           />
+          <p v-if="errors.password" class="mt-1 text-sm text-red-600">
+            {{ errors.password }}
+          </p>
         </div>
 
         <!-- 錯誤訊息 -->

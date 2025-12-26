@@ -41,12 +41,17 @@ const stats = computed(() => ({
 </script>
 
 <template>
-  <div class="flex h-full flex-col rounded-lg bg-white shadow-sm ring-1 ring-gray-200">
+  <div
+    data-testid="group-selector"
+    class="flex h-full flex-col rounded-lg bg-white shadow-sm ring-1 ring-gray-200"
+  >
     <!-- 標題欄 -->
     <div class="border-b border-gray-200 px-6 py-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-semibold text-gray-900">選擇群組</h3>
-        <div class="text-sm text-gray-500">{{ stats.selected }}/{{ stats.filtered }} 已選</div>
+        <div data-testid="group-stats" class="text-sm text-gray-500">
+          {{ stats.selected }}/{{ stats.filtered }} 已選
+        </div>
       </div>
     </div>
 

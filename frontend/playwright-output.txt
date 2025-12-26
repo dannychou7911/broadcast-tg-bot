@@ -1,0 +1,78 @@
+
+Running 34 tests using 4 workers
+
+[1A[2K[1/34] [chromium] › e2e/broadcast.spec.ts:112:3 › 完整廣播流程測試 › 應該顯示字數超限警告
+[1A[2K[2/34] [chromium] › e2e/broadcast.spec.ts:9:3 › 完整廣播流程測試 › 應該完成完整的廣播發送流程
+[1A[2K[3/34] [chromium] › e2e/broadcast.spec.ts:134:3 › 完整廣播流程測試 › 應該在未選擇群組或未輸入訊息時禁用發送按鈕
+[1A[2K[4/34] [chromium] › e2e/broadcast.spec.ts:86:3 › 完整廣播流程測試 › 應該能使用群組篩選功能
+[1A[2K[5/34] [chromium] › e2e/broadcast.spec.ts:164:3 › 完整廣播流程測試 › 應該能切換訊息格式
+[1A[2K[6/34] [chromium] › e2e/broadcast.spec.ts:191:3 › 完整廣播流程測試 › 應該在訊息為空時顯示驗證錯誤
+[1A[2K[7/34] [chromium] › e2e/broadcast.spec.ts:211:3 › 完整廣播流程測試 › 應該在未選擇群組時顯示 Toast 錯誤
+[1A[2K[8/34] [chromium] › e2e/broadcast.spec.ts:229:3 › 完整廣播流程測試 › 應該在訊息超過 4096 字元時禁用發送
+[1A[2K[9/34] [chromium] › e2e/broadcast.spec.ts:257:3 › 完整廣播流程測試 › 應該在群組數量超過 100 時顯示驗證錯誤
+[1A[2K[10/34] [chromium] › e2e/chrome-specific.spec.ts:13:5 › Chrome 瀏覽器驗證測試 › 瀏覽器相容性 › 應該正確載入並渲染應用程式
+[1A[2K[11/34] [chromium] › e2e/chrome-specific.spec.ts:37:5 › Chrome 瀏覽器驗證測試 › 瀏覽器相容性 › 應該支援響應式設計 - 桌面視窗
+[1A[2K[12/34] [chromium] › e2e/chrome-specific.spec.ts:57:5 › Chrome 瀏覽器驗證測試 › 瀏覽器相容性 › 應該支援響應式設計 - 平板視窗
+[1A[2K[13/34] [chromium] › e2e/chrome-specific.spec.ts:72:5 › Chrome 瀏覽器驗證測試 › 使用者互動 › 應該能使用鍵盤導航
+[1A[2K[14/34] [chromium] › e2e/chrome-specific.spec.ts:88:5 › Chrome 瀏覽器驗證測試 › 使用者互動 › 搜尋框應該即時過濾群組
+[1A[2K[15/34] [chromium] › e2e/chrome-specific.spec.ts:114:5 › Chrome 瀏覽器驗證測試 › 使用者互動 › 全選按鈕應該正確運作
+[1A[2K[16/34] [chromium] › e2e/chrome-specific.spec.ts:155:5 › Chrome 瀏覽器驗證測試 › 表單驗證 › 登入表單應該驗證空白輸入
+[1A[2K[17/34] [chromium] › e2e/chrome-specific.spec.ts:164:5 › Chrome 瀏覽器驗證測試 › 表單驗證 › 應該顯示訊息字數限制
+[1A[2K[18/34] [chromium] › e2e/chrome-specific.spec.ts:192:5 › Chrome 瀏覽器驗證測試 › 表單驗證 › 應該在發送時驗證必填欄位
+[1A[2K[19/34] [chromium] › e2e/chrome-specific.spec.ts:213:5 › Chrome 瀏覽器驗證測試 › 效能測試 › 頁面載入時間應該在合理範圍內
+[1A[2K[20/34] [chromium] › e2e/chrome-specific.spec.ts:227:5 › Chrome 瀏覽器驗證測試 › 效能測試 › 應該能快速渲染大量群組
+[1A[2K[21/34] [chromium] › e2e/chrome-specific.spec.ts:248:5 › Chrome 瀏覽器驗證測試 › 錯誤處理 › 應該優雅處理網路錯誤
+[1A[2K[22/34] [chromium] › e2e/chrome-specific.spec.ts:266:5 › Chrome 瀏覽器驗證測試 › 錯誤處理 › 應該顯示 API 錯誤訊息
+[1A[2K[23/34] [chromium] › e2e/chrome-specific.spec.ts:301:5 › Chrome 瀏覽器驗證測試 › 本地儲存 › 應該記住使用者登入狀態
+[1A[2K[24/34] [chromium] › e2e/chrome-specific.spec.ts:327:5 › Chrome 瀏覽器驗證測試 › 本地儲存 › 清空按鈕應該清空表單但保留選擇
+[1A[2K  1) [chromium] › e2e/broadcast.spec.ts:229:3 › 完整廣播流程測試 › 應該在訊息超過 4096 字元時禁用發送 ────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeDisabled[2m([22m[2m)[22m failed
+
+    Locator:  locator('button:has-text("發送")')
+    Expected: disabled
+    Received: enabled
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeDisabled" with timeout 5000ms[22m
+    [2m  - waiting for locator('button:has-text("發送")')[22m
+    [2m    9 × locator resolved to <button class="flex-1 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-all hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">…</button>[22m
+    [2m      - unexpected value "enabled"[22m
+
+
+      249 |     // 發送按鈕應該被禁用
+      250 |     const sendButton = page.locator('button:has-text("發送")')
+    > 251 |     await expect(sendButton).toBeDisabled()
+          |                              ^
+      252 |
+      253 |     // 應該顯示錯誤訊息
+      254 |     await expect(page.locator('text=/訊息長度.*4096/')).toBeVisible()
+        at /Users/dannychou/Jumbo/broadcast-tg-bot/frontend/e2e/broadcast.spec.ts:251:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/broadcast-完整廣播流程測試-應該在訊息超過-4096-字元時禁用發送-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/broadcast-完整廣播流程測試-應該在訊息超過-4096-字元時禁用發送-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/broadcast-完整廣播流程測試-應該在訊息超過-4096-字元時禁用發送-chromium/error-context.md
+
+
+[1A[2K[25/34] [chromium] › e2e/chrome-specific.spec.ts:358:5 › Chrome 瀏覽器驗證測試 › 無障礙測試 (Accessibility) › 表單元素應該有正確的 label
+[1A[2K[26/34] [chromium] › e2e/chrome-specific.spec.ts:367:5 › Chrome 瀏覽器驗證測試 › 無障礙測試 (Accessibility) › 按鈕應該有正確的文字或 aria-label
+[1A[2K[27/34] [chromium] › e2e/chrome-specific.spec.ts:381:5 › Chrome 瀏覽器驗證測試 › 無障礙測試 (Accessibility) › 應該支援 Tab 鍵導航
+[1A[2K[28/34] [chromium] › e2e/login.spec.ts:4:3 › Login Flow › should display login page
+[1A[2K[29/34] [chromium] › e2e/login.spec.ts:12:3 › Login Flow › should show login form fields
+[1A[2K[30/34] [chromium] › e2e/login.spec.ts:20:3 › Login Flow › should validate username - too short
+[1A[2K[31/34] [chromium] › e2e/login.spec.ts:31:3 › Login Flow › should validate username - invalid characters
+[1A[2K[32/34] [chromium] › e2e/login.spec.ts:42:3 › Login Flow › should validate password - too short
+[1A[2K[33/34] [chromium] › e2e/login.spec.ts:54:3 › Login Flow › should show red border on invalid fields
+[1A[2K[34/34] [chromium] › e2e/login.spec.ts:66:3 › Login Flow › should clear errors when input becomes valid
+[1A[2K  1 failed
+    [chromium] › e2e/broadcast.spec.ts:229:3 › 完整廣播流程測試 › 應該在訊息超過 4096 字元時禁用發送 ─────────────────────
+  33 passed (14.8s)
+
+[36m  Serving HTML report at http://localhost:9323. Press Ctrl+C to quit.[39m
