@@ -36,24 +36,17 @@ const applyMarkdown = (
   const textarea = textareaRef.value
   const start = textarea.selectionStart
   const end = textarea.selectionEnd
-  const selectedText = broadcastStore.message.substring(start, end)
 
   const formatter = markdownFormatters[toolName]
-  const formattedText = formatter(selectedText)
+  const result = formatter(broadcastStore.message, start, end)
 
   // 更新訊息內容
-  const newMessage =
-    broadcastStore.message.substring(0, start) +
-    formattedText.text +
-    broadcastStore.message.substring(end)
-
-  broadcastStore.setMessage(newMessage)
+  broadcastStore.setMessage(result.text)
 
   // 恢復游標位置
   setTimeout(() => {
     textarea.focus()
-    const newCursorPos = start + formattedText.cursorOffset
-    textarea.setSelectionRange(newCursorPos, newCursorPos)
+    textarea.setSelectionRange(result.selectionStart, result.selectionEnd)
   }, 0)
 }
 
