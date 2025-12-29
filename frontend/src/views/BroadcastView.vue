@@ -1,17 +1,24 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import MainLayout from '@/components/layout/MainLayout.vue'
 import GroupSelector from '@/components/broadcast/GroupSelector.vue'
 import MessageEditor from '@/components/broadcast/MessageEditor.vue'
 import SendingProgress from '@/components/broadcast/SendingProgress.vue'
 import { useBroadcastStore } from '@/stores/broadcast'
 import { useGroupsStore } from '@/stores/groups'
+import { useDraftsStore } from '@/stores/drafts'
 import { toast } from '@/components/ui/toast'
 import { useFormValidation } from '@/composables/useFormValidation'
+import { useAutoSave } from '@/composables/useAutoSave'
 import { broadcastMessageSchema } from '@/schemas/validation'
+import type { SaveDraftDto } from '@/types/models'
+import { MessageParseMode } from '@/types/models'
 
+const route = useRoute()
 const broadcastStore = useBroadcastStore()
 const groupsStore = useGroupsStore()
+const draftsStore = useDraftsStore()
 
 // 表單驗證
 const { errors, setFieldValue, validate, resetForm } = useFormValidation(broadcastMessageSchema, {
@@ -21,6 +28,37 @@ const { errors, setFieldValue, validate, resetForm } = useFormValidation(broadca
 
 // 本地狀態 - 選中的群組 IDs
 const selectedGroupIds = ref<string[]>([])
+
+// 自動儲存功能
+const autoSave = useAutoSave(
+  (): SaveDraftDto | null => {
+    // 只有當訊息和群組都有內容時才儲存
+    if (!broadcastStore.message || broadcastStore.selectedGroupIds.length === 0) {
+      return null
+    }
+
+    return {
+      title:
+        broadcastStore.message.slice(0, 50) + (broadcastStore.message.length > 50 ? '...' : ''),
+      content: broadcastStore.message,
+      parseMode: MessageParseMode.Markdown,
+      selectedGroupIds: broadcastStore.selectedGroupIds,
+    }
+  },
+  {
+    interval: 30000, // 30 秒自動儲存
+    debounce: 1000, // 1 秒防抖
+    validate: () => {
+      return broadcastStore.message.length > 0 && broadcastStore.selectedGroupIds.length > 0
+    },
+    onSaved: (draftId) => {
+      console.log('[BroadcastView] 草稿已儲存', draftId)
+    },
+    onError: (error) => {
+      console.error('[BroadcastView] 儲存草稿失敗', error)
+    },
+  }
+)
 
 // 是否顯示發送進度
 const showProgress = computed(
@@ -42,7 +80,45 @@ watch(selectedGroupIds, (newGroupIds) => {
 
 onMounted(async () => {
   await groupsStore.loadAll()
+
+  // 檢查是否有草稿 ID 需要載入
+  const draftId = route.query.draftId as string | undefined
+  if (draftId) {
+    await loadDraftById(draftId)
+  }
 })
+
+// 載入草稿
+async function loadDraftById(draftId: string) {
+  const draft = draftsStore.drafts.find((d) => d.id === draftId)
+  if (!draft) {
+    await draftsStore.fetchDrafts()
+    const foundDraft = draftsStore.drafts.find((d) => d.id === draftId)
+    if (!foundDraft) {
+      toast({
+        title: '載入失敗',
+        description: '找不到指定的草稿',
+      })
+      return
+    }
+  }
+
+  const targetDraft = draft || draftsStore.drafts.find((d) => d.id === draftId)
+  if (targetDraft) {
+    // 載入草稿內容到表單
+    broadcastStore.setMessage(targetDraft.content)
+    broadcastStore.setSelectedGroups(targetDraft.selectedGroupIds)
+    selectedGroupIds.value = targetDraft.selectedGroupIds
+
+    // 設定當前草稿 ID
+    autoSave.loadDraft(draftId)
+
+    toast({
+      title: '草稿已載入',
+      description: targetDraft.title,
+    })
+  }
+}
 
 // 當群組選擇變更時，更新 store
 const handleGroupSelection = (groupIds: string[]) => {
@@ -60,7 +136,6 @@ const handleSend = async () => {
       toast({
         title: '表單驗證失敗',
         description: errorMessages[0],
-        variant: 'destructive',
       })
     }
     return
@@ -68,14 +143,22 @@ const handleSend = async () => {
 
   // 儲存群組數量（在清空前）
   const groupCount = broadcastStore.selectedGroupCount
+  const currentDraftIdValue = autoSave.currentDraftId.value
   const success = await broadcastStore.sendBroadcast()
 
   if (success) {
+    // 標記草稿為已發送
+    if (currentDraftIdValue && broadcastStore.lastBroadcast) {
+      await draftsStore.markAsSent(currentDraftIdValue, broadcastStore.lastBroadcast.id)
+    }
+
     // 發送成功，清空所有狀態
     broadcastStore.clearMessage()
     broadcastStore.setSelectedGroups([])
     selectedGroupIds.value = []
     resetForm()
+    autoSave.reset()
+
     toast({
       title: '發送成功',
       description: `已成功發送至 ${groupCount} 個群組`,
