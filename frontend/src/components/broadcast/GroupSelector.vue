@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useGroupsStore } from '@/stores/groups'
+import { useAuthStore } from '@/stores/auth'
+import { UserRole } from '@/types/models'
 
 const props = defineProps<{
   modelValue: string[]
@@ -11,6 +13,7 @@ const emit = defineEmits<{
 }>()
 
 const groupsStore = useGroupsStore()
+const authStore = useAuthStore()
 
 // 本地 computed 用於雙向綁定
 const selectedIds = computed({
@@ -18,8 +21,27 @@ const selectedIds = computed({
   set: (value) => emit('update:modelValue', value),
 })
 
+// 檢查使用者是否有權存取特定分類
+const canAccessCategory = (categoryId: string): boolean => {
+  const user = authStore.currentUser
+  if (!user) return false
+
+  // 管理員可以存取所有分類
+  if (user.role === UserRole.Admin) return true
+
+  // 一般使用者檢查 allowedCategoryIds
+  if (user.allowedCategoryIds === null) return true // null 表示不限制
+  return user.allowedCategoryIds.includes(categoryId)
+}
+
+// 過濾出使用者可存取的分類
+const accessibleCategories = computed(() => {
+  return groupsStore.categories.filter((category) => canAccessCategory(category.id))
+})
+
 // 切換分類
 const toggleCategory = (categoryId: string) => {
+  if (!canAccessCategory(categoryId)) return
   groupsStore.toggleCategory(categoryId)
 }
 
@@ -34,6 +56,8 @@ const deselectAll = () => {
 
 // 選擇分類內所有群組
 const selectAllInCategory = (categoryId: string) => {
+  if (!canAccessCategory(categoryId)) return
+
   const groupsInCategory = groupsStore.groupsByCategory.get(categoryId) || []
   const newSelection = new Set(selectedIds.value)
   groupsInCategory.forEach((group) => newSelection.add(group.id))
@@ -89,10 +113,10 @@ const stats = computed(() => ({
       </div>
 
       <!-- 分類篩選 -->
-      <div v-if="groupsStore.categories.length > 0" class="space-y-2">
+      <div v-if="accessibleCategories.length > 0" class="space-y-2">
         <div class="flex flex-wrap gap-2">
           <button
-            v-for="category in groupsStore.categories"
+            v-for="category in accessibleCategories"
             :key="category.id"
             class="rounded-full px-3 py-1 text-xs font-medium transition-colors"
             :class="[

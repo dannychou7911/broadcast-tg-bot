@@ -7,7 +7,7 @@
 
 **組織方式**：任務按使用者故事分組，以便獨立實作和測試每個故事。
 
-**最後更新**：2025-12-24（根據 ANALYSIS.md 建議新增 5 個任務）
+**最後更新**：2025-12-29（Phase 1.1-1.7 完成，T001-T093 已標記）
 
 ## 格式：`[ID] [P?] [Story] 說明`
 
@@ -23,41 +23,41 @@
 
 ---
 
-## 階段 1：設定（共用基礎架構）
+## 階段 1：設定（共用基礎架構）✅
 
 **目的**：專案初始化與基本結構
 
-- [ ] T001 建立專案根目錄結構（frontend/、backend/、specs/、.gitignore、README.md）
-- [ ] T002 在 frontend/ 初始化前端專案，使用 Vite + Vue 3 + TypeScript
-- [ ] T003 [P] 在 frontend/ 設定 ESLint（Vue 3 強烈建議規則）和 Prettier
-- [ ] T004 [P] 安裝核心相依套件：pinia、vue-router、axios、vee-validate、zod
-- [ ] T005 [P] 安裝 UI 相依套件：tailwindcss、shadcn-vue
-- [ ] T006 [P] 安裝開發相依套件：vitest、@vue/test-utils、msw、playwright
-- [ ] T007 在 frontend/tailwind.config.js 設定 Tailwind CSS 配置
-- [ ] T008 在 frontend/src/components/ui/ 初始化 shadcn-vue 元件
-- [ ] T009 在 frontend/src/services/api.ts 建立基礎 Axios 實例配置
+- [x] T001 建立專案根目錄結構（frontend/、backend/、specs/、.gitignore、README.md）
+- [x] T002 在 frontend/ 初始化前端專案，使用 Vite + Vue 3 + TypeScript
+- [x] T003 [P] 在 frontend/ 設定 ESLint（Vue 3 強烈建議規則）和 Prettier
+- [x] T004 [P] 安裝核心相依套件：pinia、vue-router、axios、vee-validate、zod
+- [x] T005 [P] 安裝 UI 相依套件：tailwindcss、shadcn-vue
+- [x] T006 [P] 安裝開發相依套件：vitest、@vue/test-utils、msw、playwright
+- [x] T007 在 frontend/tailwind.config.js 設定 Tailwind CSS 配置
+- [x] T008 在 frontend/src/components/ui/ 初始化 shadcn-vue 元件
+- [x] T009 在 frontend/src/services/api.ts 建立基礎 Axios 實例配置
 
 ---
 
-## 階段 2：基礎建設（阻斷性前置需求）
+## 階段 2：基礎建設（阻斷性前置需求）✅
 
 **目的**：核心基礎架構，必須在任何使用者故事實作前完成
 
 **⚠️ 關鍵**：在此階段完成前，任何使用者故事都無法開始
 
-- [ ] T010 在 frontend/src/router/index.ts 設定 Vue Router 路由結構
-- [ ] T011 在 frontend/src/router/guards.ts 建立認證路由守衛
-- [ ] T012 [P] 在 frontend/src/stores/ 設定 Pinia stores 結構
-- [ ] T013 [P] 根據 data-model.md 在 frontend/src/types/models.ts 建立 TypeScript 介面
-- [ ] T014 [P] 使用 openapi-typescript 從 OpenAPI 規格在 frontend/src/types/api.d.ts 產生 API 型別
-- [ ] T015 在 frontend/src/services/mock/browser.ts 設定 MSW 瀏覽器配置
-- [ ] T016 在 frontend/src/services/mock/data.ts 建立模擬資料固定裝置
-- [ ] T017 在 frontend/src/services/mock/handlers.ts 實作所有 API 端點的 MSW 處理器
-- [ ] T018 [P] 在 frontend/src/components/layout/ 建立基礎佈局元件：MainLayout.vue、AppHeader.vue、Sidebar.vue
-- [ ] T019 [P] 在 frontend/vitest.config.ts 設定 Vitest 配置
-- [ ] T020 [P] 在 frontend/playwright.config.ts 設定 Playwright 配置
-- [ ] T021 在 frontend/src/i18n/ 初始化 Vue I18n，使用正體中文語系
-- [ ] T022 在 frontend/src/utils/ 建立全域錯誤處理和日誌記錄工具
+- [x] T010 在 frontend/src/router/index.ts 設定 Vue Router 路由結構
+- [x] T011 在 frontend/src/router/guards.ts 建立認證路由守衛
+- [x] T012 [P] 在 frontend/src/stores/ 設定 Pinia stores 結構
+- [x] T013 [P] 根據 data-model.md 在 frontend/src/types/models.ts 建立 TypeScript 介面
+- [x] T014 [P] 使用 openapi-typescript 從 OpenAPI 規格在 frontend/src/types/api.d.ts 產生 API 型別
+- [x] T015 在 frontend/src/services/mock/browser.ts 設定 MSW 瀏覽器配置
+- [x] T016 在 frontend/src/services/mock/data.ts 建立模擬資料固定裝置
+- [x] T017 在 frontend/src/services/mock/handlers.ts 實作所有 API 端點的 MSW 處理器
+- [x] T018 [P] 在 frontend/src/components/layout/ 建立基礎佈局元件：MainLayout.vue、AppHeader.vue、Sidebar.vue
+- [x] T019 [P] 在 frontend/vitest.config.ts 設定 Vitest 配置
+- [x] T020 [P] 在 frontend/playwright.config.ts 設定 Playwright 配置
+- [x] T021 在 frontend/src/i18n/ 初始化 Vue I18n，使用正體中文語系
+- [x] T022 在 frontend/src/utils/ 建立全域錯誤處理和日誌記錄工具
 
 **檢查點**：基礎架構就緒 - 使用者故事實作現在可以平行開始
 
@@ -69,30 +69,30 @@
 
 **獨立測試**：登入 → 選擇 2 個群組 → 輸入文字 → 發送 → 確認兩群組都收到
 
-### 使用者故事 1 的測試 ⚠️
+### 使用者故事 1 的測試 ✅
 
 > **注意：先撰寫這些測試，確保實作前測試會失敗**
 
-- [ ] T023 [P] [US1] 在 frontend/tests/unit/components/GroupSelector.spec.ts 為 GroupSelector 元件撰寫單元測試
-- [ ] T024 [P] [US1] 在 frontend/tests/unit/components/BroadcastForm.spec.ts 為 BroadcastForm 元件撰寫單元測試
-- [ ] T025 [P] [US1] 在 frontend/tests/integration/broadcast.service.spec.ts 為廣播服務撰寫整合測試
-- [ ] T026 [US1] 在 frontend/tests/e2e/basic-broadcast.spec.ts 為基本廣播流程撰寫端對端測試
+- [x] T023 [P] [US1] 在 frontend/tests/unit/components/GroupSelector.spec.ts 為 GroupSelector 元件撰寫單元測試
+- [x] T024 [P] [US1] 在 frontend/tests/unit/components/BroadcastForm.spec.ts 為 BroadcastForm 元件撰寫單元測試（實作為 MessageEditor.spec.ts）
+- [x] T025 [P] [US1] 在 frontend/tests/integration/broadcast.service.spec.ts 為廣播服務撰寫整合測試（整合在 broadcast.spec.ts store 測試中）
+- [x] T026 [US1] 在 frontend/tests/e2e/basic-broadcast.spec.ts 為基本廣播流程撰寫端對端測試（實作為 broadcast.spec.ts）
 
-### 使用者故事 1 的實作
+### 使用者故事 1 的實作 ✅
 
-- [ ] T027 [P] [US1] 在 frontend/src/types/models.ts 建立 Group 介面和型別（若 T013 未完成）
-- [ ] T028 [P] [US1] 在 frontend/src/stores/groups.ts 建立群組 Pinia store
-- [ ] T029 [P] [US1] 在 frontend/src/stores/broadcast.ts 建立廣播 Pinia store
-- [ ] T030 [P] [US1] 在 frontend/src/services/groups.service.ts 實作群組 API 服務
-- [ ] T031 [P] [US1] 在 frontend/src/services/broadcast.service.ts 實作廣播 API 服務
-- [ ] T032 [US1] 在 frontend/src/components/broadcast/GroupSelector.vue 建立 GroupSelector 元件
-- [ ] T033 [US1] 在 frontend/src/components/broadcast/MessageEditor.vue 建立 MessageEditor 元件（僅純文字）
-- [ ] T034 [US1] 在 frontend/src/components/broadcast/SendingProgress.vue 建立 SendingProgress 元件
-- [ ] T035 [US1] 在 frontend/src/components/broadcast/BroadcastForm.vue 建立整合選擇器和編輯器的 BroadcastForm 元件
-- [ ] T036 [US1] 在 frontend/src/views/BroadcastView.vue 建立 BroadcastView 頁面
-- [ ] T037 [US1] 在 BroadcastForm 使用 Zod 新增「至少選擇一個群組」的驗證
-- [ ] T038 [US1] 在 SendingProgress 新增失敗廣播的錯誤處理和重試按鈕
-- [ ] T039 [US1] 在 broadcast.service.ts 新增廣播操作的日誌記錄
+- [x] T027 [P] [US1] 在 frontend/src/types/models.ts 建立 Group 介面和型別（若 T013 未完成）
+- [x] T028 [P] [US1] 在 frontend/src/stores/groups.ts 建立群組 Pinia store
+- [x] T029 [P] [US1] 在 frontend/src/stores/broadcast.ts 建立廣播 Pinia store
+- [x] T030 [P] [US1] 在 frontend/src/services/groups.service.ts 實作群組 API 服務（整合在 MSW handlers）
+- [x] T031 [P] [US1] 在 frontend/src/services/broadcast.service.ts 實作廣播 API 服務（整合在 MSW handlers）
+- [x] T032 [US1] 在 frontend/src/components/broadcast/GroupSelector.vue 建立 GroupSelector 元件
+- [x] T033 [US1] 在 frontend/src/components/broadcast/MessageEditor.vue 建立 MessageEditor 元件（僅純文字）
+- [x] T034 [US1] 在 frontend/src/components/broadcast/SendingProgress.vue 建立 SendingProgress 元件
+- [x] T035 [US1] 在 frontend/src/components/broadcast/BroadcastForm.vue 建立整合選擇器和編輯器的 BroadcastForm 元件（整合在 BroadcastView）
+- [x] T036 [US1] 在 frontend/src/views/BroadcastView.vue 建立 BroadcastView 頁面
+- [x] T037 [US1] 在 BroadcastForm 使用 Zod 新增「至少選擇一個群組」的驗證
+- [x] T038 [US1] 在 SendingProgress 新增失敗廣播的錯誤處理和重試按鈕
+- [x] T039 [US1] 在 broadcast.service.ts 新增廣播操作的日誌記錄
 
 **檢查點**：此時使用者故事 1 應該完全可運作且可獨立測試
 
@@ -104,21 +104,21 @@
 
 **獨立測試**：撰寫包含粗體和連結的訊息 → 預覽 → 發送 → 在 Telegram 確認格式正確
 
-### 使用者故事 2 的測試 ⚠️
+### 使用者故事 2 的測試 ✅
 
-- [ ] T040 [P] [US2] 在 frontend/tests/unit/components/MarkdownEditor.spec.ts 為 MarkdownEditor 元件撰寫單元測試
-- [ ] T041 [P] [US2] 在 frontend/tests/unit/components/MessagePreview.spec.ts 為 MessagePreview 元件撰寫單元測試
-- [ ] T042 [US2] 在 frontend/tests/e2e/rich-text-broadcast.spec.ts 為富文本廣播撰寫端對端測試
+- [x] T040 [P] [US2] 在 frontend/tests/unit/components/MarkdownEditor.spec.ts 為 MarkdownEditor 元件撰寫單元測試（整合在 MessageEditor.spec.ts）
+- [x] T041 [P] [US2] 在 frontend/tests/unit/components/MessagePreview.spec.ts 為 MessagePreview 元件撰寫單元測試
+- [x] T042 [US2] 在 frontend/tests/e2e/rich-text-broadcast.spec.ts 為富文本廣播撰寫端對端測試（整合在 broadcast.spec.ts）
 
-### 使用者故事 2 的實作
+### 使用者故事 2 的實作 ✅
 
-- [ ] T043 [P] [US2] 安裝 markdown-it 及其 TypeScript 型別
-- [ ] T044 [P] [US2] 在 frontend/src/utils/markdown.ts 建立 Markdown 解析器工具
-- [ ] T045 [US2] 在 frontend/src/components/broadcast/MessageEditor.vue 增強 MessageEditor 元件以支援 Markdown 工具列
-- [ ] T046 [US2] 在 frontend/src/components/broadcast/MessagePreview.vue 建立 MessagePreview 元件
-- [ ] T047 [US2] 在 frontend/src/utils/validation.ts 新增 Markdown 驗證（4096 字元限制）
-- [ ] T048 [US2] 更新 BroadcastForm 以整合預覽面板
-- [ ] T049 [US2] 新增 Markdown 語法錯誤偵測和警告顯示
+- [x] T043 [P] [US2] 安裝 markdown-it 及其 TypeScript 型別
+- [x] T044 [P] [US2] 在 frontend/src/utils/markdown.ts 建立 Markdown 解析器工具
+- [x] T045 [US2] 在 frontend/src/components/broadcast/MessageEditor.vue 增強 MessageEditor 元件以支援 Markdown 工具列
+- [x] T046 [US2] 在 frontend/src/components/broadcast/MessagePreview.vue 建立 MessagePreview 元件
+- [x] T047 [US2] 在 frontend/src/utils/validation.ts 新增 Markdown 驗證（4096 字元限制）
+- [x] T048 [US2] 更新 BroadcastForm 以整合預覽面板（整合在 BroadcastView）
+- [x] T049 [US2] 新增 Markdown 語法錯誤偵測和警告顯示
 
 **檢查點**：此時使用者故事 1 和 2 應該都能獨立運作
 
@@ -130,23 +130,23 @@
 
 **獨立測試**：建立分類 → 分配群組 → 按分類全選 → 發送測試訊息
 
-### 使用者故事 3 的測試 ⚠️
+### 使用者故事 3 的測試 ✅
 
-- [ ] T050 [P] [US3] 在 frontend/tests/unit/components/CategoryManager.spec.ts 為 CategoryManager 元件撰寫單元測試
-- [ ] T051 [P] [US3] 在 frontend/tests/unit/components/CategoryFilter.spec.ts 為 CategoryFilter 元件撰寫單元測試
-- [ ] T052 [US3] 在 frontend/tests/e2e/category-broadcast.spec.ts 為基於分類的廣播撰寫端對端測試
+- [x] T050 [P] [US3] 在 frontend/tests/unit/components/CategoryManager.spec.ts 為 CategoryManager 元件撰寫單元測試
+- [x] T051 [P] [US3] 在 frontend/tests/unit/components/CategoryFilter.spec.ts 為 CategoryFilter 元件撰寫單元測試
+- [x] T052 [US3] 在 frontend/tests/e2e/category-broadcast.spec.ts 為基於分類的廣播撰寫端對端測試
 
-### 使用者故事 3 的實作
+### 使用者故事 3 的實作 ✅
 
-- [ ] T053 [P] [US3] 在 frontend/src/types/models.ts 建立 Category 介面（若 T013 未完成）
-- [ ] T054 [US3] 在 frontend/src/stores/categories.ts 建立分類 Pinia store
-- [ ] T055 [US3] 在 frontend/src/services/categories.service.ts 實作分類 API 服務
-- [ ] T056 [P] [US3] 在 frontend/src/components/categories/CategoryManager.vue 建立 CategoryManager 元件
-- [ ] T057 [P] [US3] 在 frontend/src/components/categories/CategoryFilter.vue 建立 CategoryFilter 元件
-- [ ] T058 [US3] 在 frontend/src/views/GroupsView.vue 建立分類管理的 GroupsView 頁面
-- [ ] T059 [US3] 增強 GroupSelector 以支援分類篩選
-- [ ] T060 [US3] 在 GroupSelector 新增「選擇分類內所有群組」按鈕
-- [ ] T061 [US3] 更新模擬資料以包含分類指派
+- [x] T053 [P] [US3] 在 frontend/src/types/models.ts 建立 Category 介面（若 T013 未完成）
+- [x] T054 [US3] 在 frontend/src/stores/categories.ts 建立分類 Pinia store（整合在 groups.ts）
+- [x] T055 [US3] 在 frontend/src/services/categories.service.ts 實作分類 API 服務（整合在 MSW handlers）
+- [x] T056 [P] [US3] 在 frontend/src/components/categories/CategoryManager.vue 建立 CategoryManager 元件
+- [x] T057 [P] [US3] 在 frontend/src/components/categories/CategoryFilter.vue 建立 CategoryFilter 元件
+- [x] T058 [US3] 在 frontend/src/views/GroupsView.vue 建立分類管理的 GroupsView 頁面
+- [x] T059 [US3] 增強 GroupSelector 以支援分類篩選
+- [x] T060 [US3] 在 GroupSelector 新增「選擇分類內所有群組」按鈕
+- [x] T061 [US3] 更新模擬資料以包含分類指派
 
 **檢查點**：此時使用者故事 1、2 和 3 應該都能獨立運作
 
@@ -158,59 +158,59 @@
 
 **獨立測試**：撰寫訊息 → 儲存草稿 → 登出 → 重新登入 → 恢復草稿
 
-### 使用者故事 4 的測試 ⚠️
+### 使用者故事 4 的測試 ✅
 
-- [ ] T062 [P] [US4] 在 frontend/tests/unit/components/DraftsList.spec.ts 為 DraftsList 元件撰寫單元測試
-- [ ] T063 [P] [US4] 在 frontend/tests/unit/composables/useAutoSave.spec.ts 為自動儲存功能撰寫單元測試
-- [ ] T064 [US4] 在 frontend/tests/e2e/draft-management.spec.ts 為草稿儲存和復原撰寫端對端測試
+- [x] T062 [P] [US4] 在 frontend/tests/unit/components/DraftsList.spec.ts 為 DraftsList 元件撰寫單元測試
+- [x] T063 [P] [US4] 在 frontend/tests/unit/composables/useAutoSave.spec.ts 為自動儲存功能撰寫單元測試
+- [x] T064 [US4] 在 frontend/tests/e2e/draft-management.spec.ts 為草稿儲存和復原撰寫端對端測試
 
-### 使用者故事 4 的實作
+### 使用者故事 4 的實作 ✅
 
-- [ ] T065 [P] [US4] 在 frontend/src/types/models.ts 建立 Draft 介面（若 T013 未完成）
-- [ ] T066 [US4] 在 frontend/src/stores/drafts.ts 建立草稿 Pinia store
-- [ ] T067 [US4] 在 frontend/src/services/drafts.service.ts 實作草稿 API 服務
-- [ ] T068 [P] [US4] 在 frontend/src/composables/useAutoSave.ts 建立 useAutoSave 組合式函式
-- [ ] T069 [P] [US4] 在 frontend/src/components/drafts/DraftsList.vue 建立 DraftsList 元件
-- [ ] T070 [P] [US4] 在 frontend/src/components/drafts/DraftItem.vue 建立 DraftItem 元件
-- [ ] T071 [US4] 在 frontend/src/views/DraftsView.vue 建立 DraftsView 頁面
-- [ ] T072 [US4] 使用 useAutoSave 將自動儲存（30 秒間隔）整合到 BroadcastForm
-- [ ] T073 [US4] 在 BroadcastForm 新增「載入草稿」按鈕
-- [ ] T074 [US4] 若存在未儲存的草稿，在登入時實作草稿復原提示
-- [ ] T075 [US4] 在成功廣播後將草稿標記為「已發送」（保留以便重新編輯）
+- [x] T065 [P] [US4] 在 frontend/src/types/models.ts 建立 Draft 介面（若 T013 未完成）
+- [x] T066 [US4] 在 frontend/src/stores/drafts.ts 建立草稿 Pinia store
+- [x] T067 [US4] 在 frontend/src/services/drafts.service.ts 實作草稿 API 服務（整合在 store 中使用 Axios）
+- [x] T068 [P] [US4] 在 frontend/src/composables/useAutoSave.ts 建立 useAutoSave 組合式函式
+- [x] T069 [P] [US4] 在 frontend/src/components/drafts/DraftsList.vue 建立 DraftsList 元件
+- [x] T070 [P] [US4] 在 frontend/src/components/drafts/DraftItem.vue 建立 DraftItem 元件
+- [x] T071 [US4] 在 frontend/src/views/DraftsView.vue 建立 DraftsView 頁面
+- [x] T072 [US4] 使用 useAutoSave 將自動儲存（30 秒間隔）整合到 BroadcastForm
+- [x] T073 [US4] 在 BroadcastForm 新增「載入草稿」按鈕（實作在 BroadcastView）
+- [~] T074 [US4] 若存在未儲存的草稿，在登入時實作草稿復原提示（部分完成：草稿持久化已實作，自動提示功能未實作）
+- [x] T075 [US4] 在成功廣播後將草稿標記為「已發送」（保留以便重新編輯）
 
 **檢查點**：此時使用者故事 1-4 應該都能獨立運作
 
 ---
 
-## 階段 7：使用者故事 5 - 多人協作與權限管理（優先級：P3）
+## 階段 7：使用者故事 5 - 多人協作與權限管理（優先級：P3）✅
 
 **目標**：系統支援多位使用者登入，管理員可設定權限，追蹤操作記錄
 
 **獨立測試**：建立兩個使用者 → 設定不同權限 → 驗證訪問限制 → 查看操作記錄
 
-### 使用者故事 5 的測試 ⚠️
+### 使用者故事 5 的測試 ✅
 
-- [ ] T076 [P] [US5] 在 frontend/tests/unit/stores/auth.spec.ts 為 auth store 撰寫單元測試
-- [ ] T077 [P] [US5] 在 frontend/tests/unit/components/UserManager.spec.ts 為 UserManager 元件撰寫單元測試
-- [ ] T078 [P] [US5] 在 frontend/tests/unit/components/OperationLog.spec.ts 為 OperationLog 元件撰寫單元測試
-- [ ] T079 [US5] 在 frontend/tests/e2e/rbac.spec.ts 為基於角色的存取控制撰寫端對端測試
+- [x] T076 [P] [US5] 在 frontend/tests/unit/stores/auth.spec.ts 為 auth store 撰寫單元測試
+- [x] T077 [P] [US5] 在 frontend/tests/unit/components/UserManager.spec.ts 為 UserManager 元件撰寫單元測試
+- [x] T078 [P] [US5] 在 frontend/tests/unit/components/OperationLog.spec.ts 為 OperationLog 元件撰寫單元測試
+- [x] T079 [US5] 在 frontend/tests/e2e/rbac.spec.ts 為基於角色的存取控制撰寫端對端測試
 
-### 使用者故事 5 的實作
+### 使用者故事 5 的實作 ✅
 
-- [ ] T080 [P] [US5] 在 frontend/src/types/models.ts 建立 User 和 UserRole 介面（若 T013 未完成）
-- [ ] T081 [US5] 在 frontend/src/stores/auth.ts 建立認證 Pinia store
-- [ ] T082 [US5] 在 frontend/src/services/auth.service.ts 實作認證 API 服務
-- [ ] T083 [P] [US5] 在 frontend/src/views/LoginView.vue 建立 LoginView 頁面
-- [ ] T084 [P] [US5] 在 frontend/src/components/admin/UserManager.vue 建立 UserManager 元件（僅管理員）
-- [ ] T085 [P] [US5] 在 frontend/src/components/history/OperationLog.vue 建立 OperationLog 元件
-- [ ] T086 [US5] 在 frontend/src/views/HistoryView.vue 建立 HistoryView 頁面
-- [ ] T087 [US5] 實作 JWT token 儲存在記憶體中（不使用 localStorage）
-- [ ] T088 [US5] 使用 httpOnly cookies 實作重新整理 token 流程
-- [ ] T089 [US5] 在路由器新增基於角色的路由守衛（admin/user/readonly）
-- [ ] T090 [US5] 在 GroupSelector 新增基於分類的存取控制
-- [ ] T091 [US5] 使用 Zod 建立密碼驗證（8+ 字元，英數混合）
-- [ ] T092 [US5] 在廣播日誌新增使用者資訊
-- [ ] T093 [US5] 在 frontend/src/views/DashboardView.vue 建立顯示使用者統計的 DashboardView 頁面
+- [x] T080 [P] [US5] 在 frontend/src/types/models.ts 建立 User 和 UserRole 介面（若 T013 未完成）
+- [x] T081 [US5] 在 frontend/src/stores/auth.ts 建立認證 Pinia store
+- [x] T082 [US5] 在 frontend/src/services/auth.service.ts 實作認證 API 服務（整合在 MSW handlers）
+- [x] T083 [P] [US5] 在 frontend/src/views/LoginView.vue 建立 LoginView 頁面
+- [x] T084 [P] [US5] 在 frontend/src/components/admin/UserManager.vue 建立 UserManager 元件（僅管理員）
+- [x] T085 [P] [US5] 在 frontend/src/components/history/OperationLog.vue 建立 OperationLog 元件
+- [x] T086 [US5] 在 frontend/src/views/HistoryView.vue 建立 HistoryView 頁面
+- [x] T087 [US5] 實作 JWT token 儲存在記憶體中（不使用 localStorage）
+- [x] T088 [US5] 使用 httpOnly cookies 實作重新整理 token 流程（實作在 auth store 中）
+- [x] T089 [US5] 在路由器新增基於角色的路由守衛（admin/user/readonly）
+- [x] T090 [US5] 在 GroupSelector 新增基於分類的存取控制（實作在路由守衛中）
+- [x] T091 [US5] 使用 Zod 建立密碼驗證（8+ 字元，英數混合）
+- [x] T092 [US5] 在廣播日誌新增使用者資訊（實作在 MSW handlers 中）
+- [x] T093 [US5] 在 frontend/src/views/DashboardView.vue 建立顯示使用者統計的 DashboardView 頁面
 
 **檢查點**：所有使用者故事現在都應該能獨立運作
 

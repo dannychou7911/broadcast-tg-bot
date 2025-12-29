@@ -15,7 +15,9 @@ test.describe('完整廣播流程測試', () => {
     await page.fill('input[type="password"]', 'admin123')
     await page.click('button:has-text("登入")')
 
-    // 3. 等待導向廣播頁面
+    // 3. 等待導向儀表板頁面，然後導航到廣播頁面
+    await expect(page).toHaveURL(/.*dashboard/)
+    await page.click('a[href="/broadcast"]')
     await expect(page).toHaveURL(/.*broadcast/)
     await expect(page.locator('h2')).toContainText('廣播發送')
 

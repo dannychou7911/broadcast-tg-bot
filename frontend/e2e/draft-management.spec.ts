@@ -13,7 +13,9 @@ test.describe('草稿管理完整流程測試', () => {
     await page.fill('input[type="password"]', 'admin123')
     await page.click('button:has-text("登入")')
 
-    // 等待導向廣播頁面
+    // 等待導向儀表板，然後導航到廣播頁面
+    await expect(page).toHaveURL(/.*dashboard/)
+    await page.click('a[href="/broadcast"]')
     await expect(page).toHaveURL(/.*broadcast/)
   })
 
@@ -83,8 +85,7 @@ test.describe('草稿管理完整流程測試', () => {
     await expect(page).toHaveURL(/.*drafts/)
 
     // 9. 刪除草稿
-    const draftItemAgain = page.locator('text=/測試草稿/').first()
-    await expect(draftItemAgain).toBeVisible()
+    await expect(page.locator('text=/測試草稿/').first()).toBeVisible()
 
     // 點擊刪除按鈕
     const deleteButton = page.locator('button:has-text("刪除")').first()
@@ -97,9 +98,11 @@ test.describe('草稿管理完整流程測試', () => {
     const confirmButton = page.locator('[data-testid="confirm-delete-draft"]')
     await confirmButton.click()
 
-    // 10. 確認草稿已刪除
-    await page.waitForTimeout(1000) // 等待刪除動畫
-    await expect(draftItemAgain).not.toBeVisible()
+    // 10. 確認草稿已刪除 - 等待 API 完成和對話框關閉
+    await page.waitForTimeout(1500)
+
+    // 確認草稿項目不再存在（使用新的 locator 避免快取問題）
+    await expect(page.locator('text=/測試草稿/')).toHaveCount(0)
   })
 
   test('應該能自動儲存草稿', async ({ page }) => {
@@ -295,8 +298,7 @@ test.describe('草稿管理完整流程測試', () => {
 
 test.describe('草稿管理錯誤處理', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:5173/')
-    await expect(page).toHaveURL(/.*login/)
+    await page.goto('http://localhost:5173/login')
     await page.fill('input[type="text"]', 'admin')
     await page.fill('input[type="password"]', 'admin123')
     await page.click('button:has-text("登入")')

@@ -4,7 +4,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { ref } from 'vue'
 import GroupSelector from '@/components/broadcast/GroupSelector.vue'
 import { useGroupsStore } from '@/stores/groups'
+import { useAuthStore } from '@/stores/auth'
 import type { Group, Category } from '@/types/models'
+import { UserRole } from '@/types/models'
 
 // Mock 資料
 const mockCategories: Category[] = [
@@ -77,10 +79,28 @@ const mockGroups: Group[] = [
 describe('GroupSelector', () => {
   let wrapper: VueWrapper
   let store: ReturnType<typeof useGroupsStore>
+  let authStore: ReturnType<typeof useAuthStore>
 
   beforeEach(() => {
     setActivePinia(createPinia())
     store = useGroupsStore()
+    authStore = useAuthStore()
+
+    // 設定認證使用者為管理員（可以存取所有分類）- 必須在 mount 之前設定
+    // authStore.currentUser 是 computed，我們需要使用 $patch 設定內部狀態
+    authStore.$patch({
+      user: {
+        id: '1',
+        username: 'admin',
+        displayName: 'Admin User',
+        email: 'admin@example.com',
+        role: UserRole.Admin,
+        allowedCategoryIds: null, // Admin 可以存取所有分類
+        isActive: true,
+        createdAt: new Date('2024-01-01'),
+        updatedAt: new Date('2024-01-01'),
+      },
+    })
 
     // 使用 $patch 來設定 store 狀態
     store.$patch({
@@ -115,7 +135,8 @@ describe('GroupSelector', () => {
       expect(searchInput.exists()).toBe(true)
     })
 
-    it('應該顯示所有分類按鈕', () => {
+    it('應該顯示所有分類按鈕', async () => {
+      await wrapper.vm.$nextTick()
       const categoryButtons = wrapper
         .findAll('button')
         .filter((btn) => mockCategories.some((cat) => btn.text() === cat.name))

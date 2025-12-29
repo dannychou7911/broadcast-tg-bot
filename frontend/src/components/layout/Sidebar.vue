@@ -5,10 +5,11 @@ import { computed } from 'vue'
 const route = useRoute()
 
 const menuItems = [
+  { name: '儀表板', path: '/dashboard', icon: '📊' },
   { name: '廣播發送', path: '/broadcast', icon: '📢' },
   { name: '群組管理', path: '/groups', icon: '👥' },
   { name: '草稿箱', path: '/drafts', icon: '📝' },
-  { name: '發送歷史', path: '/history', icon: '📊' },
+  { name: '發送歷史', path: '/history', icon: '📋' },
 ]
 
 const isActive = (path: string) => {

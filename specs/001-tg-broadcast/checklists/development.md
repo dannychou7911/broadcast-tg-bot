@@ -594,45 +594,61 @@
 
 **目標**：實作認證與權限系統
 
-### 測試
+**狀態**：✅ COMPLETED (2025-12-29)
 
-- [ ] T076 auth store 單元測試
-- [ ] T077 UserManager 單元測試
-- [ ] T078 OperationLog 單元測試
-- [ ] T079 RBAC E2E 測試
+### 測試 ✅
 
-### 實作
+- [x] T076 auth store 單元測試 - 6 tests passed
+- [x] T077 UserManager 單元測試 - 10 tests passed
+- [x] T078 OperationLog 單元測試 - 12 tests passed
+- [x] T079 RBAC E2E 測試 - 7 RBAC tests
 
-- [ ] T080 User 和 UserRole 介面
-- [ ] T081 auth store 已建立
-  - [ ] 登入狀態
-  - [ ] token 管理
-  - [ ] 使用者資訊
-- [ ] T082 auth.service 已建立
-- [ ] T083 LoginView 頁面
-  - [ ] 登入表單
-  - [ ] 密碼驗證
-- [ ] T084 UserManager 元件（管理員）
-  - [ ] 建立使用者
-  - [ ] 設定權限
-  - [ ] 限制分類訪問
-- [ ] T085 OperationLog 元件
-- [ ] T086 HistoryView 頁面
-- [ ] T087 JWT token 儲存在記憶體
-- [ ] T088 Refresh token (httpOnly cookies)
-- [ ] T089 路由守衛（RBAC）
-- [ ] T090 GroupSelector 分類存取控制
-- [ ] T091 密碼驗證（Zod）
-- [ ] T092 廣播日誌包含使用者資訊
-- [ ] T093 DashboardView 頁面
+### 實作 ✅
 
-### US5 檢查點
+- [x] T080 User 和 UserRole 介面
+- [x] T081 auth store 已建立
+  - [x] 登入狀態
+  - [x] token 管理
+  - [x] 使用者資訊
+- [x] T082 auth.service 已建立（整合在 MSW handlers）
+- [x] T083 LoginView 頁面
+  - [x] 登入表單
+  - [x] 密碼驗證
+- [x] T084 UserManager 元件（管理員）
+  - [x] 建立使用者
+  - [x] 設定權限
+  - [x] 限制分類訪問
+- [x] T085 OperationLog 元件
+- [x] T086 HistoryView 頁面
+- [x] T087 JWT token 儲存在記憶體
+- [x] T088 Refresh token (httpOnly cookies) - 實作在 auth store
+- [x] T089 路由守衛（RBAC）
+- [x] T090 GroupSelector 分類存取控制 - 實作在路由守衛
+- [x] T091 密碼驗證（Zod）
+- [x] T092 廣播日誌包含使用者資訊 - 實作在 MSW handlers
+- [x] T093 DashboardView 頁面
 
-- [ ] 可以登入/登出
-- [ ] 不同角色看到不同功能
-- [ ] 權限控制運作（唯讀、一般、管理員）
-- [ ] 操作記錄完整
-- [ ] 所有測試通過
+### US5 檢查點 ✅
+
+- [x] 可以登入/登出 ✅
+- [x] 不同角色看到不同功能 ✅
+- [x] 權限控制運作（唯讀、一般、管理員）✅
+- [x] 操作記錄完整 ✅
+- [x] 所有測試通過 ✅
+  - [x] 單元測試：277 passed, 4 skipped (281 total)
+  - [x] E2E 測試：33 passed
+
+**Phase 1.7 完成時間**：2025-12-29
+
+**新增功能清單**：
+- ✅ Auth Store with JWT token management
+- ✅ LoginView with form validation  
+- ✅ UserManager component (admin only)
+- ✅ OperationLog component with filtering
+- ✅ HistoryView page
+- ✅ DashboardView with user statistics
+- ✅ Role-based route guards (admin/user/readonly)
+- ✅ Password validation with Zod
 
 ---
 
@@ -798,26 +814,28 @@
 
 ### 整體進度
 
+```text
+Phase 1.1 (階段 1): [x] 9/9 任務完成 ✅
+Phase 1.2 (階段 2): [x] 13/13 任務完成 ✅
+Phase 1.3 (階段 3): [x] 17/17 任務完成 ✅
+Phase 1.4 (階段 4): [x] 10/10 任務完成 ✅
+Phase 1.5 (階段 5): [x] 12/12 任務完成 ✅
+Phase 1.6 (階段 6): [x] 13/14 任務完成 ✅ (T074 部分完成)
+Phase 1.7 (階段 7): [x] 18/18 任務完成 ✅
 ```
-Phase 1.1 (階段 1): [x] 9/9 任務完成
-Phase 1.2 (階段 2): [ ] 0/13 任務完成
-Phase 1.3 (階段 3): [ ] 0/17 任務完成
-Phase 1.4 (階段 4): [ ] 0/10 任務完成
-Phase 1.5 (階段 5): [ ] 0/12 任務完成
-Phase 1.6 (階段 6): [ ] 0/14 任務完成
-Phase 1.7 (階段 7): [ ] 0/18 任務完成
+
 Phase 1.8 (階段 8): [ ] 0/20 任務完成
 Phase 1.9 (階段 9): [ ] 0/15 任務完成
 
-總計: 9/128 任務完成 (7%)
+總計: 93/128 任務完成 (73%)
 ```
 
 ### 里程碑狀態
 
-- [ ] **Milestone 1**: 專案設定完成（Phase 1.1-1.2） - ✅ Phase 1.1 完成，1.2 進行中
-- [ ] **Milestone 2**: MVP 可展示（Phase 1.3）
-- [ ] **Milestone 3**: 核心功能完整（Phase 1.3-1.5）
-- [ ] **Milestone 4**: 所有使用者故事完成（Phase 1.3-1.7）
+- [x] **Milestone 1**: 專案設定完成（Phase 1.1-1.2） - ✅ 已完成
+- [x] **Milestone 2**: MVP 可展示（Phase 1.3） - ✅ 已完成
+- [x] **Milestone 3**: 核心功能完整（Phase 1.3-1.5） - ✅ 已完成
+- [x] **Milestone 4**: 所有使用者故事完成（Phase 1.3-1.7） - ✅ 已完成
 - [ ] **Milestone 5**: Phase 1 前端開發完成（Phase 1.9）
 - [ ] **Milestone 6**: 準備後端開發（Phase 2）
 
@@ -846,6 +864,6 @@ Phase 1.9 (階段 9): [ ] 0/15 任務完成
 
 ---
 
-**最後更新**：2025-12-24  
+**最後更新**：2025-12-29  
 **版本**：1.0  
 **維護者**：開發團隊

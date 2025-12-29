@@ -9,6 +9,7 @@ test.describe('基於分類的廣播功能', () => {
     await page.locator('input[type="password"]').fill('admin123')
     await page.locator('button:has-text("登入")').click()
 
+    // 等待導向廣播頁面（登入後預設頁面）
     await expect(page).toHaveURL(/.*broadcast/)
   })
 

@@ -86,3 +86,59 @@ export const draftSchema = z.object({
  * 草稿表單型別
  */
 export type DraftForm = z.infer<typeof draftSchema>
+
+/**
+ * 強密碼驗證 Schema
+ * 要求：至少 8 個字元，包含英文和數字
+ */
+export const strongPasswordSchema = z
+  .string()
+  .min(8, '密碼至少需要 8 個字元')
+  .max(100, '密碼不得超過 100 個字元')
+  .regex(/[a-zA-Z]/, '密碼必須包含至少一個英文字母')
+  .regex(/[0-9]/, '密碼必須包含至少一個數字')
+
+/**
+ * 建立使用者驗證 Schema
+ */
+export const createUserSchema = z.object({
+  username: z
+    .string()
+    .min(3, '使用者名稱至少需要 3 個字元')
+    .max(50, '使用者名稱不得超過 50 個字元')
+    .regex(/^[a-zA-Z0-9_]+$/, '使用者名稱只能包含字母、數字和底線'),
+
+  displayName: z.string().min(1, '請輸入顯示名稱').max(100, '顯示名稱不得超過 100 個字元'),
+
+  password: strongPasswordSchema,
+
+  email: z.string().email('請輸入有效的電子郵件').optional(),
+
+  role: z.enum(['admin', 'user', 'readonly'], {
+    errorMap: () => ({ message: '請選擇有效的角色' }),
+  }),
+})
+
+/**
+ * 建立使用者表單型別
+ */
+export type CreateUserForm = z.infer<typeof createUserSchema>
+
+/**
+ * 修改密碼驗證 Schema
+ */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, '請輸入目前密碼'),
+    newPassword: strongPasswordSchema,
+    confirmPassword: z.string().min(1, '請確認新密碼'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: '新密碼與確認密碼不符',
+    path: ['confirmPassword'],
+  })
+
+/**
+ * 修改密碼表單型別
+ */
+export type ChangePasswordForm = z.infer<typeof changePasswordSchema>

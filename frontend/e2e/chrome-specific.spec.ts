@@ -1,4 +1,13 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, Page } from '@playwright/test'
+
+// Helper 函式：登入並導航到廣播頁面
+async function loginAndGoToBroadcast(page: Page) {
+  await page.fill('input[type="text"]', 'admin')
+  await page.fill('input[type="password"]', 'admin123')
+  await page.click('button:has-text("登入")')
+  // 登入後直接導向廣播頁面
+  await page.waitForURL(/.*broadcast/)
+}
 
 /**
  * Chrome 瀏覽器特定的 E2E 測試
@@ -6,7 +15,7 @@ import { test, expect } from '@playwright/test'
  */
 test.describe('Chrome 瀏覽器驗證測試', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:5173/')
+    await page.goto('http://localhost:5173/login')
   })
 
   test.describe('瀏覽器相容性', () => {
@@ -81,7 +90,7 @@ test.describe('Chrome 瀏覽器驗證測試', () => {
       // Enter 提交表單
       await page.keyboard.press('Enter')
 
-      // 確認登入成功
+      // 確認登入成功，導向廣播頁面
       await expect(page).toHaveURL(/.*broadcast/)
     })
 
@@ -153,6 +162,10 @@ test.describe('Chrome 瀏覽器驗證測試', () => {
 
   test.describe('表單驗證', () => {
     test('登入表單應該驗證空白輸入', async ({ page }) => {
+      // 清空預設值
+      await page.locator('input[type="text"]').clear()
+      await page.locator('input[type="password"]').clear()
+
       // 不輸入任何內容，直接點擊登入
       const loginButton = page.locator('button:has-text("登入")')
       await loginButton.click()
