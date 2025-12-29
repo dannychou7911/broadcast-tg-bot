@@ -65,17 +65,19 @@ const showProgress = computed(
   () => broadcastStore.sendingResults.length > 0 || broadcastStore.isSending
 )
 
-// 監聽 store 中的 message 變化，同步到驗證表單
+// 監聽 store 中的 message 變化，同步到驗證表單並觸發自動儲存
 watch(
   () => broadcastStore.message,
   (newMessage) => {
     setFieldValue('message', newMessage)
+    autoSave.triggerAutoSave()
   }
 )
 
-// 監聽選中的群組變化，同步到驗證表單
+// 監聽選中的群組變化，同步到驗證表單並觸發自動儲存
 watch(selectedGroupIds, (newGroupIds) => {
   setFieldValue('selectedGroupIds', newGroupIds)
+  autoSave.triggerAutoSave()
 })
 
 onMounted(async () => {

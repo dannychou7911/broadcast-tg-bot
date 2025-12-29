@@ -262,12 +262,12 @@ export const handlers = [
 
   // ========== 草稿 API ==========
 
-  // 取得所有草稿
+  // 取得所有草稿（包含已發送的草稿）
   http.get(`${API_BASE}/drafts`, async () => {
     await delay(200)
     const response: ApiResponse<Draft[]> = {
       success: true,
-      data: mockDrafts.filter((d) => d.status === DraftStatus.Draft),
+      data: mockDrafts, // 回傳所有草稿，讓前端根據 status 分類
     }
     return HttpResponse.json(response)
   }),
@@ -318,8 +318,8 @@ export const handlers = [
         id: existing.id,
         createdBy: existing.createdBy,
         createdAt: existing.createdAt,
-        status: existing.status,
-        broadcastRecordId: existing.broadcastRecordId,
+        status: body.status ?? existing.status,
+        broadcastRecordId: body.broadcastRecordId ?? existing.broadcastRecordId,
         title: body.title ?? existing.title,
         content: body.content ?? existing.content,
         parseMode: body.parseMode ?? existing.parseMode,
