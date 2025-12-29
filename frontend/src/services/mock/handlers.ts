@@ -165,9 +165,51 @@ export const handlers = [
       )
     }
 
+    // 移除群組的分類關聯
+    mockGroups.forEach((group) => {
+      group.categoryIds = group.categoryIds.filter((catId) => catId !== params.id)
+    })
+
     mockCategories.splice(index, 1)
     return HttpResponse.json({ success: true, data: null }, { status: 204 })
   }),
+
+  // 分配群組到分類
+  http.post<{ id: string }, { groupIds: string[] }>(
+    `${API_BASE}/categories/:id/assign-groups`,
+    async ({ params, request }) => {
+      await delay(300)
+      const body = await request.json()
+      const categoryId = params.id
+
+      // 檢查分類是否存在
+      const category = mockCategories.find((c) => c.id === categoryId)
+      if (!category) {
+        return HttpResponse.json(
+          {
+            success: false,
+            error: { code: 'NOT_FOUND', message: '分類不存在' },
+          },
+          { status: 404 }
+        )
+      }
+
+      // 先移除所有群組中此分類的關聯
+      mockGroups.forEach((group) => {
+        group.categoryIds = group.categoryIds.filter((catId) => catId !== categoryId)
+      })
+
+      // 將選中的群組加入此分類
+      body.groupIds.forEach((groupId) => {
+        const group = mockGroups.find((g) => g.id === groupId)
+        if (group && !group.categoryIds.includes(categoryId)) {
+          group.categoryIds.push(categoryId)
+        }
+      })
+
+      return HttpResponse.json({ success: true, data: null })
+    }
+  ),
 
   // ========== 廣播 API ==========
 

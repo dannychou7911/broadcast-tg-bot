@@ -15,6 +15,7 @@ const isEditing = ref(false)
 const editingCategoryId = ref<string | null>(null)
 const isDeleting = ref(false)
 const deletingCategory = ref<Category | null>(null)
+const selectedGroupIds = ref<string[]>([])
 
 // 預設顏色選項
 const colorOptions = [
@@ -42,6 +43,7 @@ const categoryCount = computed(() => groupsStore.categories.length)
 const showAddForm = () => {
   resetForm()
   setFieldValue('color', colorOptions[0])
+  selectedGroupIds.value = []
   isEditing.value = false
   editingCategoryId.value = null
   isFormVisible.value = true
@@ -53,6 +55,12 @@ const showEditForm = (category: Category) => {
   setFieldValue('name', category.name)
   setFieldValue('color', category.color || colorOptions[0])
   setFieldValue('description', category.description || '')
+
+  // 載入屬於此分類的群組
+  selectedGroupIds.value = groupsStore.groups
+    .filter((g) => g.categoryIds.includes(category.id))
+    .map((g) => g.id)
+
   isEditing.value = true
   editingCategoryId.value = category.id
   isFormVisible.value = true
@@ -61,6 +69,7 @@ const showEditForm = (category: Category) => {
 // 取消表單
 const cancelForm = () => {
   resetForm()
+  selectedGroupIds.value = []
   isFormVisible.value = false
   isEditing.value = false
   editingCategoryId.value = null
@@ -72,6 +81,8 @@ const submitForm = async () => {
   if (!valid) return
 
   try {
+    let categoryId: string
+
     if (isEditing.value && editingCategoryId.value) {
       // 編輯分類
       await api.patch(`/categories/${editingCategoryId.value}`, {
@@ -79,17 +90,24 @@ const submitForm = async () => {
         color: values.color,
         description: values.description,
       })
+      categoryId = editingCategoryId.value
     } else {
       // 新增分類
-      await api.post('/categories', {
+      const response = await api.post('/categories', {
         name: values.name,
         color: values.color,
         description: values.description,
       })
+      categoryId = response.data.data.id
     }
 
-    // 重新載入分類
-    await groupsStore.fetchCategories()
+    // 更新群組的分類關聯
+    await api.post(`/categories/${categoryId}/assign-groups`, {
+      groupIds: selectedGroupIds.value,
+    })
+
+    // 重新載入資料
+    await Promise.all([groupsStore.fetchCategories(), groupsStore.fetchGroups()])
     cancelForm()
   } catch (err) {
     logger.error('儲存分類失敗:', err)
@@ -124,6 +142,25 @@ const confirmDelete = async () => {
 // 選擇顏色
 const selectColor = (color: string) => {
   setFieldValue('color', color.toUpperCase())
+}
+
+// 切換群組選擇
+const toggleGroupSelection = (groupId: string) => {
+  const index = selectedGroupIds.value.indexOf(groupId)
+  if (index > -1) {
+    selectedGroupIds.value.splice(index, 1)
+  } else {
+    selectedGroupIds.value.push(groupId)
+  }
+}
+
+// 全選/取消全選群組
+const toggleAllGroups = () => {
+  if (selectedGroupIds.value.length === groupsStore.groups.length) {
+    selectedGroupIds.value = []
+  } else {
+    selectedGroupIds.value = groupsStore.groups.map((g) => g.id)
+  }
 }
 </script>
 
@@ -298,6 +335,45 @@ const selectColor = (color: string) => {
               placeholder="選填：輸入分類描述"
               @input="setFieldValue('description', ($event.target as HTMLTextAreaElement).value)"
             />
+          </div>
+
+          <!-- 群組選擇 -->
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <label class="block text-sm font-medium text-gray-700">選擇群組</label>
+              <button
+                type="button"
+                class="text-xs text-indigo-600 hover:text-indigo-700"
+                @click="toggleAllGroups"
+              >
+                {{ selectedGroupIds.length === groupsStore.groups.length ? '取消全選' : '全選' }}
+              </button>
+            </div>
+            <div class="max-h-48 space-y-2 overflow-y-auto rounded-md border border-gray-300 p-3">
+              <label
+                v-for="group in groupsStore.groups"
+                :key="group.id"
+                class="flex cursor-pointer items-center gap-2 rounded p-2 transition-colors hover:bg-gray-50"
+              >
+                <input
+                  type="checkbox"
+                  :checked="selectedGroupIds.includes(group.id)"
+                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  @change="toggleGroupSelection(group.id)"
+                />
+                <div class="flex-1">
+                  <div class="text-sm font-medium text-gray-900">{{ group.name }}</div>
+                  <div class="text-xs text-gray-500">{{ group.memberCount }} 成員</div>
+                </div>
+              </label>
+              <div
+                v-if="groupsStore.groups.length === 0"
+                class="py-4 text-center text-sm text-gray-500"
+              >
+                尚無群組資料
+              </div>
+            </div>
+            <p class="mt-1 text-xs text-gray-500">已選擇 {{ selectedGroupIds.length }} 個群組</p>
           </div>
 
           <!-- 按鈕 -->

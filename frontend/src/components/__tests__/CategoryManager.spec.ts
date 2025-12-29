@@ -29,13 +29,47 @@ describe('CategoryManager', () => {
     },
   ]
 
+  const mockGroups = [
+    {
+      id: 'group-1',
+      name: '技術討論群',
+      memberCount: 156,
+      joinedAt: new Date('2024-01-15'),
+      lastUpdatedAt: new Date('2024-12-20'),
+      isActive: true,
+      categoryIds: ['cat-1'],
+    },
+    {
+      id: 'group-2',
+      name: '產品更新通知',
+      memberCount: 432,
+      joinedAt: new Date('2024-02-01'),
+      lastUpdatedAt: new Date('2024-12-22'),
+      isActive: true,
+      categoryIds: ['cat-2'],
+    },
+    {
+      id: 'group-3',
+      name: '客戶服務群',
+      memberCount: 89,
+      joinedAt: new Date('2024-03-10'),
+      lastUpdatedAt: new Date('2024-12-23'),
+      isActive: true,
+      categoryIds: [],
+    },
+  ]
+
   beforeEach(() => {
     setActivePinia(createPinia())
     store = useGroupsStore()
-    store.$patch({ categories: mockCategories })
+    store.$patch({
+      categories: mockCategories,
+      groups: mockGroups,
+    })
 
-    // Mock fetchCategories to avoid actual API calls
+    // Mock fetchCategories and fetchGroups to avoid actual API calls
     vi.spyOn(store, 'fetchCategories').mockResolvedValue(undefined)
+    vi.spyOn(store, 'fetchGroups').mockResolvedValue(undefined)
 
     wrapper = mount(CategoryManager)
   })
@@ -308,6 +342,141 @@ describe('CategoryManager', () => {
       const categoryItems = wrapper.findAll('[data-testid^="category-item-"]')
       const firstCategoryText = categoryItems[0]?.text()
       expect(firstCategoryText).toContain('技術群組')
+    })
+  })
+
+  describe('群組分配功能', () => {
+    it('新增分類時應該顯示群組選擇器', async () => {
+      const addButton = wrapper.find('[data-testid="add-category-button"]')
+      await addButton.trigger('click')
+
+      // 應該有群組選擇區域
+      expect(wrapper.text()).toContain('選擇群組')
+
+      // 應該顯示所有群組
+      const groupCheckboxes = wrapper.findAll('input[type="checkbox"]')
+      expect(groupCheckboxes.length).toBeGreaterThan(0)
+    })
+
+    it('應該顯示所有可用群組供選擇', async () => {
+      const addButton = wrapper.find('[data-testid="add-category-button"]')
+      await addButton.trigger('click')
+
+      // 驗證群組名稱出現在表單中
+      expect(wrapper.text()).toContain('技術討論群')
+      expect(wrapper.text()).toContain('產品更新通知')
+      expect(wrapper.text()).toContain('客戶服務群')
+    })
+
+    it('應該顯示群組成員數', async () => {
+      const addButton = wrapper.find('[data-testid="add-category-button"]')
+      await addButton.trigger('click')
+
+      expect(wrapper.text()).toContain('156 成員')
+      expect(wrapper.text()).toContain('432 成員')
+      expect(wrapper.text()).toContain('89 成員')
+    })
+
+    it('應該支援勾選/取消勾選群組', async () => {
+      const addButton = wrapper.find('[data-testid="add-category-button"]')
+      await addButton.trigger('click')
+
+      const checkboxes = wrapper.findAll('input[type="checkbox"]')
+      const firstCheckbox = checkboxes[0]
+
+      // 初始狀態
+      const initialChecked = (firstCheckbox?.element as HTMLInputElement).checked
+
+      // 點擊切換
+      await firstCheckbox?.trigger('change')
+      await wrapper.vm.$nextTick()
+
+      // 狀態應該改變
+      const afterChecked = (firstCheckbox?.element as HTMLInputElement).checked
+      expect(afterChecked).not.toBe(initialChecked)
+    })
+
+    it('應該有全選/取消全選按鈕', async () => {
+      const addButton = wrapper.find('[data-testid="add-category-button"]')
+      await addButton.trigger('click')
+
+      // 應該顯示全選或取消全選按鈕
+      const formText = wrapper.find('[data-testid="category-form"]').text()
+      expect(formText).toMatch(/全選|取消全選/)
+    })
+
+    it('全選按鈕應該選擇所有群組', async () => {
+      const addButton = wrapper.find('[data-testid="add-category-button"]')
+      await addButton.trigger('click')
+
+      // 找到全選按鈕並點擊
+      const buttons = wrapper.findAll('button[type="button"]')
+      const toggleButton = buttons.find(
+        (btn) => btn.text().includes('全選') || btn.text().includes('取消全選')
+      )
+
+      if (toggleButton) {
+        await toggleButton.trigger('click')
+        await wrapper.vm.$nextTick()
+
+        // 應該顯示已選擇的數量
+        expect(wrapper.text()).toContain('已選擇')
+      }
+    })
+
+    it('應該顯示已選擇的群組數量', async () => {
+      const addButton = wrapper.find('[data-testid="add-category-button"]')
+      await addButton.trigger('click')
+
+      // 應該顯示選擇計數
+      expect(wrapper.text()).toMatch(/已選擇\s+\d+\s+個群組/)
+    })
+
+    it('編輯分類時應該預先勾選已關聯的群組', async () => {
+      const editButton = wrapper.find('[data-testid="edit-category-cat-1"]')
+      await editButton.trigger('click')
+
+      await wrapper.vm.$nextTick()
+
+      // 技術討論群 (group-1) 屬於 cat-1，應該被勾選
+      const checkboxes = wrapper.findAll('input[type="checkbox"]')
+
+      // 至少應該有一個群組被勾選
+      const checkedCount = checkboxes.filter(
+        (cb) => (cb.element as HTMLInputElement).checked
+      ).length
+      expect(checkedCount).toBeGreaterThan(0)
+    })
+
+    it('當沒有群組時應該顯示空狀態', async () => {
+      // 清空群組
+      store.$patch({ groups: [] })
+      await wrapper.vm.$nextTick()
+
+      const addButton = wrapper.find('[data-testid="add-category-button"]')
+      await addButton.trigger('click')
+
+      expect(wrapper.text()).toContain('尚無群組資料')
+    })
+
+    it('應該在取消表單時清空群組選擇', async () => {
+      const addButton = wrapper.find('[data-testid="add-category-button"]')
+      await addButton.trigger('click')
+
+      // 選擇一些群組
+      const checkbox = wrapper.find('input[type="checkbox"]')
+      await checkbox.trigger('change')
+
+      // 取消表單
+      const cancelButton = wrapper.find('[data-testid="cancel-form"]')
+      await cancelButton.trigger('click')
+
+      // 重新開啟表單
+      await addButton.trigger('click')
+      await wrapper.vm.$nextTick()
+
+      // 應該顯示 0 個已選擇
+      expect(wrapper.text()).toContain('已選擇 0 個群組')
     })
   })
 })
