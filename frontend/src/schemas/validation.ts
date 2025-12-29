@@ -44,6 +44,8 @@ export const categorySchema = z.object({
     .regex(/^#[0-9A-Fa-f]{6}$/, '請輸入有效的顏色代碼（例如：#4F46E5）')
     .optional()
     .default('#4F46E5'),
+
+  description: z.string().optional(),
 })
 
 /**

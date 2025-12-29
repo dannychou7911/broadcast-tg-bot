@@ -32,6 +32,14 @@ const deselectAll = () => {
   selectedIds.value = []
 }
 
+// 選擇分類內所有群組
+const selectAllInCategory = (categoryId: string) => {
+  const groupsInCategory = groupsStore.groupsByCategory.get(categoryId) || []
+  const newSelection = new Set(selectedIds.value)
+  groupsInCategory.forEach((group) => newSelection.add(group.id))
+  selectedIds.value = Array.from(newSelection)
+}
+
 // 計算統計資訊
 const stats = computed(() => ({
   total: groupsStore.groups.length,
@@ -81,20 +89,46 @@ const stats = computed(() => ({
       </div>
 
       <!-- 分類篩選 -->
-      <div v-if="groupsStore.categories.length > 0" class="flex flex-wrap gap-2">
-        <button
-          v-for="category in groupsStore.categories"
-          :key="category.id"
-          class="rounded-full px-3 py-1 text-xs font-medium transition-colors"
-          :class="[
-            groupsStore.selectedCategoryIds.includes(category.id)
-              ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-          ]"
-          @click="toggleCategory(category.id)"
+      <div v-if="groupsStore.categories.length > 0" class="space-y-2">
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="category in groupsStore.categories"
+            :key="category.id"
+            class="rounded-full px-3 py-1 text-xs font-medium transition-colors"
+            :class="[
+              groupsStore.selectedCategoryIds.includes(category.id)
+                ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
+            ]"
+            @click="toggleCategory(category.id)"
+          >
+            {{ category.name }}
+          </button>
+        </div>
+
+        <!-- 當有選中的分類時，顯示批次選擇按鈕 -->
+        <div
+          v-if="groupsStore.selectedCategoryIds.length > 0"
+          class="flex flex-wrap gap-2 border-t border-gray-200 pt-2"
         >
-          {{ category.name }}
-        </button>
+          <button
+            v-for="categoryId in groupsStore.selectedCategoryIds"
+            :key="`select-${categoryId}`"
+            class="flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-100"
+            :data-testid="`select-all-in-category-${categoryId}`"
+            @click="selectAllInCategory(categoryId)"
+          >
+            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            選擇「{{ groupsStore.getCategoryById(categoryId)?.name }}」內所有群組
+          </button>
+        </div>
       </div>
 
       <!-- 快速操作 -->
