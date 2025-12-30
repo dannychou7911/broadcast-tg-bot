@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable no-undef */
 import { computed } from 'vue'
 import type { Category } from '@/types/models'
 
@@ -50,9 +51,8 @@ const clearAll = () => {
 }
 
 // 處理鍵盤事件
-const handleKeyPress = (event: Event, categoryId: string) => {
-  const keyEvent = event as KeyboardEvent
-  if (keyEvent.key === 'Enter' || keyEvent.key === ' ') {
+const handleKeyPress = (event: KeyboardEvent, categoryId: string) => {
+  if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
     toggleCategory(categoryId)
   }

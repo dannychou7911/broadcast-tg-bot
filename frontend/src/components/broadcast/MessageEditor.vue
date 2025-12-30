@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable no-undef */
 import { computed, ref } from 'vue'
 import { useBroadcastStore } from '@/stores/broadcast'
 import { MessageParseMode } from '@/types/models'

@@ -10,6 +10,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   retry: [groupIds: string[]]
+  close: []
 }>()
 
 // 統計資料
@@ -104,9 +105,9 @@ const getStatusClass = (status: SendStatus) => {
           <!-- 關閉按鈕（僅在發送完成時顯示） -->
           <button
             v-if="!props.isActive && stats.completed === stats.total"
+            title="關閉發送進度"
             class="rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
             @click="emit('close')"
-            title="關閉發送進度"
           >
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path

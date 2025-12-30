@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useAuthStore } from '@/stores/auth'
 import { UserRole, type User } from '@/types/models'
 
-const authStore = useAuthStore()
 const users = ref<User[]>([])
-const isLoading = ref(false)
 
 // Mock users for now
 onMounted(() => {
@@ -15,14 +12,18 @@ onMounted(() => {
       username: 'admin',
       displayName: '系統管理員',
       role: UserRole.Admin,
+      allowedCategoryIds: null,
       createdAt: new Date(),
+      lastLoginAt: new Date(),
     },
     {
       id: 'user-2',
       username: 'user1',
       displayName: '一般使用者',
       role: UserRole.User,
+      allowedCategoryIds: ['category-1'],
       createdAt: new Date(),
+      lastLoginAt: new Date(),
     },
   ]
 })

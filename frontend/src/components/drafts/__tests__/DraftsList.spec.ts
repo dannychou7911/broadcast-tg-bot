@@ -329,7 +329,7 @@ describe('DraftsList', () => {
       })
 
       // Trigger the load event through the component instance
-      const component = wrapper.vm as any
+      const component = wrapper.vm as { handleLoadDraft: (id: string) => void }
       component.handleLoadDraft('draft-1')
 
       expect(pushSpy).toHaveBeenCalledWith({
@@ -363,7 +363,7 @@ describe('DraftsList', () => {
       })
 
       // Trigger delete through component method
-      const component = wrapper.vm as any
+      const component = wrapper.vm as { showDeleteConfirm: (draft: Draft) => void }
       component.showDeleteConfirm(mockActiveDrafts[0])
       await wrapper.vm.$nextTick()
 
@@ -400,7 +400,7 @@ describe('DraftsList', () => {
       })
 
       // Trigger delete through component method
-      const component = wrapper.vm as any
+      const component = wrapper.vm as { showDeleteConfirm: (draft: Draft) => void }
       component.showDeleteConfirm(mockActiveDrafts[0])
       await wrapper.vm.$nextTick()
 
@@ -436,7 +436,7 @@ describe('DraftsList', () => {
       })
 
       // Trigger delete through component method
-      const component = wrapper.vm as any
+      const component = wrapper.vm as { showDeleteConfirm: (draft: Draft) => void }
       component.showDeleteConfirm(mockActiveDrafts[0])
       await wrapper.vm.$nextTick()
 

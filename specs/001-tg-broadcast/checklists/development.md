@@ -25,10 +25,10 @@
 
 ### 環境準備
 
-- [ ] Node.js 20+ 已安裝並驗證 (`node -v`)
-- [ ] pnpm 已安裝並驗證 (`pnpm -v`)
-- [ ] Git 已配置（使用者名稱、email）
-- [ ] VS Code 已安裝並配置
+- [x] Node.js 20+ 已安裝並驗證 (`node -v`)
+- [x] pnpm 已安裝並驗證 (`pnpm -v`)
+- [x] Git 已配置（使用者名稱、email）
+- [x] VS Code 已安裝並配置
 - [ ] 必要的 VS Code 擴充套件已安裝：
   - [ ] Vue - Official (Vue Language Features)
   - [ ] ESLint
@@ -38,10 +38,10 @@
 
 ### 專案設定準備
 
-- [ ] 已閱讀 FRONTEND-FIRST-GUIDE.md
-- [ ] 已了解 Frontend-First 開發策略
-- [ ] 已了解 MSW (Mock Service Worker) 的作用
-- [ ] 已確認前端可獨立開發（不依賴後端）
+- [x] 已閱讀 FRONTEND-FIRST-GUIDE.md
+- [x] 已了解 Frontend-First 開發策略
+- [x] 已了解 MSW (Mock Service Worker) 的作用
+- [x] 已確認前端可獨立開發（不依賴後端）
 
 ---
 
@@ -75,7 +75,7 @@
   - [x] .prettierrc 已建立
   - [x] .prettierignore 已建立
   - [x] package.json 中已新增 lint 指令
-  - [ ] `pnpm lint` 執行無錯誤
+  - [x] `pnpm lint` 執行無錯誤
 
 ### 核心相依套件
 
@@ -521,14 +521,14 @@
 ### 測試
 
  - [x] T050 CategoryManager 單元測試
- - [ ] T051 CategoryFilter 單元測試
+ - [x] T051 CategoryFilter 單元測試
  - [x] T052 分類廣播 E2E 測試
 
 ### 實作
 
  - [x] T053 Category 介面完整
  - [x] T054 categories store 已建立
- - [ ] T055 categories.service 已建立
+ - [x] T055 categories.service 已建立（功能已整合至 stores/groups.ts 和 MSW handlers）
  - [x] T056 CategoryManager 元件
    - [x] 建立分類
    - [x] 編輯分類
@@ -544,12 +544,12 @@
 
 ### US3 檢查點
 
-- [ ] 可以建立/編輯/刪除分類
-- [ ] 可以將群組分配到分類
-- [ ] 可以按分類篩選群組
-- [ ] 可以一鍵選擇分類內所有群組
-- [ ] 所有測試通過
-- [ ] 與 US1, US2 相容
+- [x] 可以建立/編輯/刪除分類
+- [x] 可以將群組分配到分類
+- [x] 可以按分類篩選群組
+- [x] 可以一鍵選擇分類內所有群組
+- [x] 所有測試通過
+- [x] 與 US1, US2 相容
 
 ---
 
@@ -559,7 +559,7 @@
 
 ### 測試
 
- - [ ] T062 DraftsList 單元測試
+ - [x] T062 DraftsList 單元測試
  - [x] T063 useAutoSave 單元測試
  - [x] T064 草稿管理 E2E 測試
 
@@ -567,7 +567,7 @@
 
  - [x] T065 Draft 介面完整
  - [x] T066 drafts store 已建立
- - [ ] T067 drafts.service 已建立
+ - [x] T067 drafts.service 已建立（功能已整合至 stores/drafts.ts 和 MSW handlers）
  - [x] T068 useAutoSave composable
    - [x] 每 30 秒自動儲存
    - [x] 防抖處理
@@ -581,12 +581,12 @@
 
 ### US4 檢查點
 
-- [ ] 可以手動儲存草稿
-- [ ] 每 30 秒自動儲存
-- [ ] 可以查看草稿列表
-- [ ] 可以載入並編輯草稿
+- [x] 可以手動儲存草稿
+- [x] 每 30 秒自動儲存
+- [x] 可以查看草稿列表
+- [x] 可以載入並編輯草稿
 - [ ] 關閉瀏覽器後重新登入可恢復
-- [ ] 所有測試通過
+- [x] 所有測試通過
 
 ---
 

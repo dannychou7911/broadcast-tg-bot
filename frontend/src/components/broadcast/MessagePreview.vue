@@ -35,8 +35,6 @@ const validationErrors = computed(() => {
   }
   return []
 })
-
-const hasErrors = computed(() => validationErrors.value.length > 0)
 </script>
 
 <template>

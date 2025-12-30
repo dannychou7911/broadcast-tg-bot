@@ -1,13 +1,4 @@
-import { test, expect, Page } from '@playwright/test'
-
-// Helper 函式：登入並導航到廣播頁面
-async function loginAndGoToBroadcast(page: Page) {
-  await page.fill('input[type="text"]', 'admin')
-  await page.fill('input[type="password"]', 'admin123')
-  await page.click('button:has-text("登入")')
-  // 登入後直接導向廣播頁面
-  await page.waitForURL(/.*broadcast/)
-}
+import { test, expect } from '@playwright/test'
 
 /**
  * Chrome 瀏覽器特定的 E2E 測試
@@ -311,7 +302,7 @@ test.describe('Chrome 瀏覽器驗證測試', () => {
   })
 
   test.describe('本地儲存', () => {
-    test('應該記住使用者登入狀態', async ({ page, context }) => {
+    test('應該記住使用者登入狀態', async ({ page }) => {
       // 登入
       await page.fill('input[type="text"]', 'admin')
       await page.fill('input[type="password"]', 'admin123')

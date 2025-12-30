@@ -14,6 +14,7 @@ import { useAutoSave } from '@/composables/useAutoSave'
 import { broadcastMessageSchema } from '@/schemas/validation'
 import type { SaveDraftDto } from '@/types/models'
 import { MessageParseMode } from '@/types/models'
+import { logger } from '@/utils/logger'
 
 const route = useRoute()
 const broadcastStore = useBroadcastStore()
@@ -52,10 +53,10 @@ const autoSave = useAutoSave(
       return broadcastStore.message.length > 0 && broadcastStore.selectedGroupIds.length > 0
     },
     onSaved: (draftId) => {
-      console.log('[BroadcastView] 草稿已儲存', draftId)
+      logger.info('[BroadcastView] 草稿已儲存', { draftId })
     },
     onError: (error) => {
-      console.error('[BroadcastView] 儲存草稿失敗', error)
+      logger.error('[BroadcastView] 儲存草稿失敗', { error })
     },
   }
 )

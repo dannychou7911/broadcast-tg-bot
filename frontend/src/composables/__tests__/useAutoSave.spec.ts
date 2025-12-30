@@ -4,23 +4,6 @@ import { nextTick } from 'vue'
 import { useAutoSave } from '../useAutoSave'
 import { useDraftsStore } from '@/stores/drafts'
 import type { SaveDraftDto, Draft } from '@/types/models'
-import { DraftStatus } from '@/types/models'
-
-// Helper function to create mock draft
-const createMockDraft = (overrides?: Partial<Draft>): Draft => ({
-  id: 'draft-123',
-  title: '測試草稿',
-  content: '內容',
-  parseMode: 'plain' as const,
-  selectedGroupIds: ['group-1'],
-  attachments: [],
-  createdBy: 'user-1',
-  lastModifiedBy: 'user-1',
-  status: DraftStatus.Active,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  ...overrides,
-})
 
 describe('useAutoSave', () => {
   beforeEach(() => {
