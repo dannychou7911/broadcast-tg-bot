@@ -8,7 +8,19 @@
     "search": "Search",
     "loading": "Loading...",
     "error": "Error",
-    "success": "Success"
+    "success": "Success",
+    "retry": "Retry",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "submit": "Submit",
+    "reset": "Reset",
+    "clear": "Clear",
+    "all": "All",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No"
   },
   "auth": {
     "login": "Login",
@@ -17,13 +29,17 @@
     "password": "Password",
     "loginSuccess": "Login successful",
     "loginFailed": "Login failed",
-    "invalidCredentials": "Invalid username or password"
+    "invalidCredentials": "Invalid username or password",
+    "welcome": "Welcome back",
+    "pleaseLogin": "Please login to continue"
   },
   "nav": {
     "broadcast": "Broadcast",
     "groups": "Groups",
     "drafts": "Drafts",
-    "history": "History"
+    "history": "History",
+    "dashboard": "Dashboard",
+    "admin": "Admin"
   },
   "broadcast": {
     "title": "Broadcast",
@@ -32,7 +48,22 @@
     "send": "Send",
     "saveDraft": "Save Draft",
     "sendSuccess": "Sent successfully",
-    "sendFailed": "Failed to send"
+    "sendFailed": "Failed to send",
+    "sending": "Sending...",
+    "selectAtLeastOneGroup": "Please select at least one group",
+    "messageRequired": "Please enter message content",
+    "messageTooLong": "Message is too long (max 4096 characters)",
+    "formatMarkdown": "Markdown",
+    "formatHtml": "HTML",
+    "formatPlain": "Plain Text",
+    "preview": "Preview",
+    "editor": "Editor",
+    "characterCount": "Characters",
+    "groupCount": "Groups",
+    "sendingProgress": "Sending Progress",
+    "successCount": "Success",
+    "failedCount": "Failed",
+    "retryFailed": "Retry Failed"
   },
   "groups": {
     "title": "Groups",
@@ -41,7 +72,17 @@
     "category": "Category",
     "addGroup": "Add Group",
     "editGroup": "Edit Group",
-    "deleteGroup": "Delete Group"
+    "deleteGroup": "Delete Group",
+    "selectAll": "Select All",
+    "deselectAll": "Deselect All",
+    "filterByCategory": "Filter by Category",
+    "noGroups": "No groups yet",
+    "categoryManagement": "Category Management",
+    "addCategory": "Add Category",
+    "editCategory": "Edit Category",
+    "deleteCategory": "Delete Category",
+    "categoryName": "Category Name",
+    "categoryColor": "Category Color"
   },
   "drafts": {
     "title": "Drafts",
@@ -49,13 +90,63 @@
     "createdAt": "Created",
     "updatedAt": "Updated",
     "loadDraft": "Load Draft",
-    "deleteDraft": "Delete Draft"
+    "deleteDraft": "Delete Draft",
+    "noDrafts": "No drafts yet",
+    "autoSaved": "Auto-saved",
+    "draftLoaded": "Draft loaded",
+    "draftDeleted": "Draft deleted",
+    "confirmDelete": "Are you sure you want to delete this draft?",
+    "active": "Active",
+    "sent": "Sent",
+    "recoveredUnsaved": "Recovered unsaved content"
   },
   "history": {
     "title": "History",
     "sentAt": "Sent At",
     "targetGroups": "Target Groups",
     "status": "Status",
-    "viewDetail": "View Detail"
+    "viewDetail": "View Detail",
+    "noHistory": "No broadcast history yet",
+    "filterByUser": "Filter by User",
+    "filterByDate": "Filter by Date",
+    "filterByStatus": "Filter by Status",
+    "statusSuccess": "Success",
+    "statusFailed": "Failed",
+    "statusPartial": "Partial Success"
+  },
+  "admin": {
+    "userManagement": "User Management",
+    "addUser": "Add User",
+    "editUser": "Edit User",
+    "deleteUser": "Delete User",
+    "userName": "User Name",
+    "userRole": "Role",
+    "roleAdmin": "Admin",
+    "roleUser": "User",
+    "roleReadonly": "Readonly",
+    "allowedCategories": "Allowed Categories",
+    "lastLogin": "Last Login"
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "message": "Sorry, the page you are looking for does not exist or has been removed.",
+    "goHome": "Go Home",
+    "goBack": "Go Back",
+    "quickLinks": "Or go to:"
+  },
+  "validation": {
+    "required": "This field is required",
+    "minLength": "Minimum {min} characters required",
+    "maxLength": "Maximum {max} characters allowed",
+    "email": "Please enter a valid email address",
+    "url": "Please enter a valid URL",
+    "number": "Please enter a valid number",
+    "integer": "Please enter an integer"
+  },
+  "toast": {
+    "success": "Operation successful",
+    "error": "Operation failed",
+    "warning": "Warning",
+    "info": "Info"
   }
 }

@@ -8,7 +8,19 @@
     "search": "搜尋",
     "loading": "載入中...",
     "error": "錯誤",
-    "success": "成功"
+    "success": "成功",
+    "retry": "重試",
+    "close": "關閉",
+    "back": "返回",
+    "next": "下一步",
+    "previous": "上一步",
+    "submit": "提交",
+    "reset": "重置",
+    "clear": "清除",
+    "all": "全部",
+    "none": "無",
+    "yes": "是",
+    "no": "否"
   },
   "auth": {
     "login": "登入",
@@ -17,13 +29,17 @@
     "password": "密碼",
     "loginSuccess": "登入成功",
     "loginFailed": "登入失敗",
-    "invalidCredentials": "帳號或密碼錯誤"
+    "invalidCredentials": "帳號或密碼錯誤",
+    "welcome": "歡迎回來",
+    "pleaseLogin": "請登入以繼續"
   },
   "nav": {
     "broadcast": "廣播發送",
     "groups": "群組管理",
     "drafts": "草稿箱",
-    "history": "發送歷史"
+    "history": "發送歷史",
+    "dashboard": "控制台",
+    "admin": "系統管理"
   },
   "broadcast": {
     "title": "廣播發送",
@@ -32,7 +48,22 @@
     "send": "發送",
     "saveDraft": "儲存草稿",
     "sendSuccess": "發送成功",
-    "sendFailed": "發送失敗"
+    "sendFailed": "發送失敗",
+    "sending": "發送中...",
+    "selectAtLeastOneGroup": "請至少選擇一個群組",
+    "messageRequired": "請輸入訊息內容",
+    "messageTooLong": "訊息內容過長（最多 4096 字元）",
+    "formatMarkdown": "Markdown 格式",
+    "formatHtml": "HTML 格式",
+    "formatPlain": "純文字",
+    "preview": "預覽",
+    "editor": "編輯器",
+    "characterCount": "字元數",
+    "groupCount": "群組數",
+    "sendingProgress": "發送進度",
+    "successCount": "成功",
+    "failedCount": "失敗",
+    "retryFailed": "重試失敗項目"
   },
   "groups": {
     "title": "群組管理",
@@ -41,7 +72,17 @@
     "category": "分類",
     "addGroup": "新增群組",
     "editGroup": "編輯群組",
-    "deleteGroup": "刪除群組"
+    "deleteGroup": "刪除群組",
+    "selectAll": "全選",
+    "deselectAll": "取消全選",
+    "filterByCategory": "依分類篩選",
+    "noGroups": "尚無群組",
+    "categoryManagement": "分類管理",
+    "addCategory": "新增分類",
+    "editCategory": "編輯分類",
+    "deleteCategory": "刪除分類",
+    "categoryName": "分類名稱",
+    "categoryColor": "分類顏色"
   },
   "drafts": {
     "title": "草稿箱",
@@ -49,13 +90,63 @@
     "createdAt": "建立時間",
     "updatedAt": "更新時間",
     "loadDraft": "載入草稿",
-    "deleteDraft": "刪除草稿"
+    "deleteDraft": "刪除草稿",
+    "noDrafts": "尚無草稿",
+    "autoSaved": "已自動儲存",
+    "draftLoaded": "草稿已載入",
+    "draftDeleted": "草稿已刪除",
+    "confirmDelete": "確定要刪除此草稿嗎？",
+    "active": "編輯中",
+    "sent": "已發送",
+    "recoveredUnsaved": "已恢復未儲存的內容"
   },
   "history": {
     "title": "發送歷史",
     "sentAt": "發送時間",
     "targetGroups": "目標群組",
     "status": "狀態",
-    "viewDetail": "查看詳情"
+    "viewDetail": "查看詳情",
+    "noHistory": "尚無發送記錄",
+    "filterByUser": "依使用者篩選",
+    "filterByDate": "依日期篩選",
+    "filterByStatus": "依狀態篩選",
+    "statusSuccess": "成功",
+    "statusFailed": "失敗",
+    "statusPartial": "部分成功"
+  },
+  "admin": {
+    "userManagement": "使用者管理",
+    "addUser": "新增使用者",
+    "editUser": "編輯使用者",
+    "deleteUser": "刪除使用者",
+    "userName": "使用者名稱",
+    "userRole": "角色",
+    "roleAdmin": "管理員",
+    "roleUser": "一般使用者",
+    "roleReadonly": "唯讀",
+    "allowedCategories": "允許分類",
+    "lastLogin": "最後登入"
+  },
+  "notFound": {
+    "title": "頁面不存在",
+    "message": "抱歉，您訪問的頁面不存在或已被移除。",
+    "goHome": "返回首頁",
+    "goBack": "返回上一頁",
+    "quickLinks": "或前往："
+  },
+  "validation": {
+    "required": "此欄位為必填",
+    "minLength": "至少需要 {min} 個字元",
+    "maxLength": "最多 {max} 個字元",
+    "email": "請輸入有效的電子郵件地址",
+    "url": "請輸入有效的網址",
+    "number": "請輸入有效的數字",
+    "integer": "請輸入整數"
+  },
+  "toast": {
+    "success": "操作成功",
+    "error": "操作失敗",
+    "warning": "警告",
+    "info": "提示"
   }
 }
