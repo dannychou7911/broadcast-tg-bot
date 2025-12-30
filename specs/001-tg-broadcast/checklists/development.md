@@ -91,7 +91,7 @@
 
 - [x] T005 UI 框架已安裝
   - [x] tailwindcss 已安裝
-  - [ ] shadcn-vue 已安裝
+  - [x] shadcn-vue 已安裝
   - [x] tailwind.config.js 初始配置已建立
   - [x] postcss.config.js 已建立
 
@@ -520,27 +520,27 @@
 
 ### 測試
 
-- [ ] T050 CategoryManager 單元測試
-- [ ] T051 CategoryFilter 單元測試
-- [ ] T052 分類廣播 E2E 測試
+ - [x] T050 CategoryManager 單元測試
+ - [ ] T051 CategoryFilter 單元測試
+ - [x] T052 分類廣播 E2E 測試
 
 ### 實作
 
-- [ ] T053 Category 介面完整
-- [ ] T054 categories store 已建立
-- [ ] T055 categories.service 已建立
-- [ ] T056 CategoryManager 元件
-  - [ ] 建立分類
-  - [ ] 編輯分類
-  - [ ] 刪除分類
-  - [ ] 分配群組到分類
-- [ ] T057 CategoryFilter 元件
-- [ ] T058 GroupsView 頁面
-  - [ ] 分類管理介面
-  - [ ] 群組分配介面
-- [ ] T059 GroupSelector 支援分類篩選
-- [ ] T060 「選擇分類內所有群組」功能
-- [ ] T061 Mock data 包含分類
+ - [x] T053 Category 介面完整
+ - [x] T054 categories store 已建立
+ - [ ] T055 categories.service 已建立
+ - [x] T056 CategoryManager 元件
+   - [x] 建立分類
+   - [x] 編輯分類
+   - [x] 刪除分類
+   - [x] 分配群組到分類
+ - [x] T057 CategoryFilter 元件
+ - [x] T058 GroupsView 頁面
+   - [x] 分類管理介面
+   - [x] 群組分配介面
+ - [x] T059 GroupSelector 支援分類篩選
+ - [x] T060 「選擇分類內所有群組」功能
+ - [x] T061 Mock data 包含分類
 
 ### US3 檢查點
 
@@ -559,25 +559,25 @@
 
 ### 測試
 
-- [ ] T062 DraftsList 單元測試
-- [ ] T063 useAutoSave 單元測試
-- [ ] T064 草稿管理 E2E 測試
+ - [ ] T062 DraftsList 單元測試
+ - [x] T063 useAutoSave 單元測試
+ - [x] T064 草稿管理 E2E 測試
 
 ### 實作
 
-- [ ] T065 Draft 介面完整
-- [ ] T066 drafts store 已建立
-- [ ] T067 drafts.service 已建立
-- [ ] T068 useAutoSave composable
-  - [ ] 每 30 秒自動儲存
-  - [ ] 防抖處理
-- [ ] T069 DraftsList 元件
-- [ ] T070 DraftItem 元件
-- [ ] T071 DraftsView 頁面
-- [ ] T072 BroadcastForm 整合自動儲存
-- [ ] T073 載入草稿功能
-- [ ] T074 登入時恢復未儲存草稿
-- [ ] T075 發送後標記為「已發送」
+ - [x] T065 Draft 介面完整
+ - [x] T066 drafts store 已建立
+ - [ ] T067 drafts.service 已建立
+ - [x] T068 useAutoSave composable
+   - [x] 每 30 秒自動儲存
+   - [x] 防抖處理
+ - [x] T069 DraftsList 元件
+ - [x] T070 DraftItem 元件
+ - [x] T071 DraftsView 頁面
+ - [x] T072 BroadcastForm 整合自動儲存
+ - [x] T073 載入草稿功能
+ - [ ] T074 登入時恢復未儲存草稿
+ - [x] T075 發送後標記為「已發送」
 
 ### US4 檢查點
 
