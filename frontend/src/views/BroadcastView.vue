@@ -81,6 +81,46 @@ watch(selectedGroupIds, (newGroupIds) => {
   autoSave.triggerAutoSave()
 })
 
+// 監聽 broadcastStore 的內容變化，儲存到 localStorage
+watch(
+  () => [broadcastStore.message, broadcastStore.selectedGroupIds],
+  ([message, groupIds]) => {
+    // 只有當有內容時才儲存到 localStorage
+    if (message && groupIds.length > 0) {
+      draftsStore.saveUnsavedDraft({
+        title: message.slice(0, 50) + (message.length > 50 ? '...' : ''),
+        content: message,
+        parseMode: MessageParseMode.Markdown,
+        selectedGroupIds: groupIds,
+      })
+    }
+  },
+  { deep: true }
+)
+
+// 監聽 broadcastStore 的內容變化，儲存到 localStorage
+watch(
+  () => [broadcastStore.message, broadcastStore.selectedGroupIds] as const,
+  ([message, groupIds]) => {
+    // 只有當有內容時才儲存到 localStorage
+    if (message && groupIds && groupIds.length > 0) {
+      draftsStore.saveUnsavedDraft({
+        title: message.slice(0, 50) + (message.length > 50 ? '...' : ''),
+        content: message,
+        parseMode: MessageParseMode.Markdown,
+        selectedGroupIds: groupIds,
+      })
+    }
+  },
+  { deep: true }
+)
+
+// 載入未儲存的草稿（如果有）
+watch(selectedGroupIds, (newGroupIds) => {
+  setFieldValue('selectedGroupIds', newGroupIds)
+  autoSave.triggerAutoSave()
+})
+
 onMounted(async () => {
   await groupsStore.loadAll()
 
@@ -88,6 +128,21 @@ onMounted(async () => {
   const draftId = route.query.draftId as string | undefined
   if (draftId) {
     await loadDraftById(draftId)
+  } else {
+    // 如果沒有 draftId，檢查是否有未儲存的草稿
+    const unsaved = draftsStore.loadUnsavedDraft()
+    if (unsaved) {
+      broadcastStore.setMessage(unsaved.content)
+      broadcastStore.setSelectedGroups(unsaved.selectedGroupIds)
+      selectedGroupIds.value = unsaved.selectedGroupIds
+      logger.info('[BroadcastView] 已恢復未儲存草稿')
+
+      // 顯示提示訊息
+      toast({
+        title: '已恢復未儲存的內容',
+        description: '已自動載入您上次編輯的內容',
+      })
+    }
   }
 })
 
@@ -166,6 +221,9 @@ const handleSend = async () => {
       title: '發送成功',
       description: `已成功發送至 ${groupCount} 個群組`,
     })
+
+    // 清除未儲存草稿
+    draftsStore.clearUnsavedDraft()
   }
 }
 

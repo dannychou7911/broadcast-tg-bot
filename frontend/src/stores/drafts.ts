@@ -5,12 +5,16 @@ import { DraftStatus } from '@/types/models'
 import api from '@/services/api'
 import { logger } from '@/utils/logger'
 
+// localStorage key for unsaved draft
+const UNSAVED_DRAFT_KEY = 'broadcast_unsaved_draft'
+
 export const useDraftsStore = defineStore('drafts', () => {
   // State
   const drafts = ref<Draft[]>([])
   const isLoading = ref(false)
   const isSaving = ref(false)
   const error = ref<string | null>(null)
+  const unsavedDraft = ref<SaveDraftDto | null>(null)
 
   // Getters
   const activeDrafts = computed(() => drafts.value.filter((d) => d.status === DraftStatus.Draft))
@@ -137,6 +141,53 @@ export const useDraftsStore = defineStore('drafts', () => {
     }
   }
 
+  /**
+   * 儲存未送出的草稿到 localStorage
+   * 用於關閉瀏覽器後恢復編輯中的內容
+   */
+  function saveUnsavedDraft(draftData: SaveDraftDto) {
+    try {
+      localStorage.setItem(UNSAVED_DRAFT_KEY, JSON.stringify(draftData))
+      unsavedDraft.value = draftData
+      logger.info('[DraftsStore] 未儲存草稿已保存到 localStorage')
+    } catch (err) {
+      logger.error('[DraftsStore] 儲存未儲存草稿失敗', { error: err })
+    }
+  }
+
+  /**
+   * 從 localStorage 載入未送出的草稿
+   * 在登入後自動呼叫
+   */
+  function loadUnsavedDraft(): SaveDraftDto | null {
+    try {
+      const saved = localStorage.getItem(UNSAVED_DRAFT_KEY)
+      if (saved) {
+        const draftData = JSON.parse(saved) as SaveDraftDto
+        unsavedDraft.value = draftData
+        logger.info('[DraftsStore] 已從 localStorage 載入未儲存草稿')
+        return draftData
+      }
+    } catch (err) {
+      logger.error('[DraftsStore] 載入未儲存草稿失敗', { error: err })
+    }
+    return null
+  }
+
+  /**
+   * 清除 localStorage 中的未儲存草稿
+   * 在草稿正式儲存或發送後呼叫
+   */
+  function clearUnsavedDraft() {
+    try {
+      localStorage.removeItem(UNSAVED_DRAFT_KEY)
+      unsavedDraft.value = null
+      logger.info('[DraftsStore] 已清除 localStorage 中的未儲存草稿')
+    } catch (err) {
+      logger.error('[DraftsStore] 清除未儲存草稿失敗', { error: err })
+    }
+  }
+
   async function markAsSent(id: string, broadcastRecordId: string): Promise<boolean> {
     error.value = null
 
@@ -175,6 +226,7 @@ export const useDraftsStore = defineStore('drafts', () => {
     isLoading,
     isSaving,
     error,
+    unsavedDraft,
     // Getters
     activeDrafts,
     sentDrafts,
@@ -187,5 +239,8 @@ export const useDraftsStore = defineStore('drafts', () => {
     deleteDraft,
     markAsSent,
     clearError,
+    saveUnsavedDraft,
+    loadUnsavedDraft,
+    clearUnsavedDraft,
   }
 })

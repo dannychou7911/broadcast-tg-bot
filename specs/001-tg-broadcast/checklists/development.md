@@ -29,12 +29,12 @@
 - [x] pnpm 已安裝並驗證 (`pnpm -v`)
 - [x] Git 已配置（使用者名稱、email）
 - [x] VS Code 已安裝並配置
-- [ ] 必要的 VS Code 擴充套件已安裝：
-  - [ ] Vue - Official (Vue Language Features)
-  - [ ] ESLint
-  - [ ] Prettier
-  - [ ] Tailwind CSS IntelliSense
-  - [ ] TypeScript Vue Plugin (Volar)
+- [x] 必要的 VS Code 擴充套件已安裝：
+  - [x] Vue - Official (Vue Language Features)
+  - [x] ESLint
+  - [x] Prettier
+  - [x] Tailwind CSS IntelliSense
+  - [x] TypeScript Vue Plugin (Volar)
 
 ### 專案設定準備
 
@@ -576,7 +576,7 @@
  - [x] T071 DraftsView 頁面
  - [x] T072 BroadcastForm 整合自動儲存
  - [x] T073 載入草稿功能
- - [ ] T074 登入時恢復未儲存草稿
+ - [x] T074 登入時恢復未儲存草稿
  - [x] T075 發送後標記為「已發送」
 
 ### US4 檢查點
@@ -585,7 +585,7 @@
 - [x] 每 30 秒自動儲存
 - [x] 可以查看草稿列表
 - [x] 可以載入並編輯草稿
-- [ ] 關閉瀏覽器後重新登入可恢復
+- [x] 關閉瀏覽器後重新登入可恢復
 - [x] 所有測試通過
 
 ---
@@ -820,14 +820,14 @@ Phase 1.2 (階段 2): [x] 13/13 任務完成 ✅
 Phase 1.3 (階段 3): [x] 17/17 任務完成 ✅
 Phase 1.4 (階段 4): [x] 10/10 任務完成 ✅
 Phase 1.5 (階段 5): [x] 12/12 任務完成 ✅
-Phase 1.6 (階段 6): [x] 13/14 任務完成 ✅ (T074 部分完成)
+Phase 1.6 (階段 6): [x] 14/14 任務完成 ✅
 Phase 1.7 (階段 7): [x] 18/18 任務完成 ✅
 ```
 
 Phase 1.8 (階段 8): [ ] 0/20 任務完成
 Phase 1.9 (階段 9): [ ] 0/15 任務完成
 
-總計: 93/128 任務完成 (73%)
+總計: 94/128 任務完成 (73%)
 ```
 
 ### 里程碑狀態

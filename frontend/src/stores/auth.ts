@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { User, LoginDto, LoginResponseDto, ApiResponse } from '@/types/models'
 import api from '@/services/api'
+import { useDraftsStore } from './drafts'
+import { logger } from '@/utils/logger'
 
 export const useAuthStore = defineStore('auth', () => {
   // State
@@ -32,6 +34,15 @@ export const useAuthStore = defineStore('auth', () => {
         // 儲存到 localStorage
         localStorage.setItem('auth_token', accessToken)
         localStorage.setItem('user', JSON.stringify(userData))
+
+        // 登入成功後，載入未儲存的草稿
+        try {
+          const draftsStore = useDraftsStore()
+          draftsStore.loadUnsavedDraft()
+          logger.info('[AuthStore] 已嘗試載入未儲存草稿')
+        } catch (err) {
+          logger.error('[AuthStore] 載入未儲存草稿失敗', { error: err })
+        }
 
         return true
       } else {
