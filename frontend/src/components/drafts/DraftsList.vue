@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDraftsStore } from '@/stores/drafts'
 import DraftItem from '@/components/drafts/DraftItem.vue'
+import SearchBar from '@/components/ui/SearchBar.vue'
 import type { Draft } from '@/types/models'
 
 const router = useRouter()
@@ -11,6 +12,7 @@ const draftsStore = useDraftsStore()
 const activeTab = ref<'active' | 'sent'>('active')
 const isDeleting = ref(false)
 const deletingDraft = ref<Draft | null>(null)
+const searchQuery = ref('')
 
 // 載入草稿
 onMounted(() => {
@@ -49,9 +51,19 @@ const confirmDelete = async () => {
 }
 
 // 計算顯示的草稿
-const displayedDrafts = () => {
-  return activeTab.value === 'active' ? draftsStore.activeDrafts : draftsStore.sentDrafts
-}
+const displayedDrafts = computed(() => {
+  const drafts = activeTab.value === 'active' ? draftsStore.activeDrafts : draftsStore.sentDrafts
+
+  if (!searchQuery.value.trim()) {
+    return drafts
+  }
+
+  const query = searchQuery.value.toLowerCase()
+  return drafts.filter(
+    (draft) =>
+      draft.title.toLowerCase().includes(query) || draft.content.toLowerCase().includes(query)
+  )
+})
 </script>
 
 <template>
@@ -84,6 +96,9 @@ const displayedDrafts = () => {
       </nav>
     </div>
 
+    <!-- 搜尋框 -->
+    <SearchBar v-model="searchQuery" placeholder="搜尋草稿標題、內容或群組..." />
+
     <!-- 載入中 -->
     <div v-if="draftsStore.isLoading" class="flex items-center justify-center py-12">
       <div class="text-center">
@@ -100,9 +115,9 @@ const displayedDrafts = () => {
     </div>
 
     <!-- 草稿列表 -->
-    <div v-else-if="displayedDrafts().length > 0" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-else-if="displayedDrafts.length > 0" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <DraftItem
-        v-for="draft in displayedDrafts()"
+        v-for="draft in displayedDrafts"
         :key="draft.id"
         :draft="draft"
         @load="handleLoadDraft"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import SearchBar from '@/components/ui/SearchBar.vue'
 
 interface OperationLogEntry {
   id: string
@@ -13,6 +14,7 @@ interface OperationLogEntry {
 const logs = ref<OperationLogEntry[]>([])
 const filterAction = ref('')
 const filterUser = ref('')
+const searchQuery = ref('')
 
 onMounted(() => {
   // Mock data
@@ -35,6 +37,21 @@ onMounted(() => {
     },
   ]
 })
+
+// 篩選日誌
+const filteredLogs = computed(() => {
+  return logs.value.filter((log) => {
+    const matchesAction = !filterAction.value || log.action.includes(filterAction.value)
+    const matchesUser = !filterUser.value || log.userId === filterUser.value
+    const matchesSearch =
+      !searchQuery.value ||
+      log.action.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+      log.userName.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+      log.details.toLowerCase().includes(searchQuery.value.toLowerCase())
+
+    return matchesAction && matchesUser && matchesSearch
+  })
+})
 </script>
 
 <template>
@@ -42,6 +59,9 @@ onMounted(() => {
     <div class="flex items-center justify-between">
       <h3 class="text-xl font-bold text-gray-900">操作日誌</h3>
     </div>
+
+    <!-- 搜尋框 -->
+    <SearchBar v-model="searchQuery" placeholder="搜尋操作、使用者或詳情..." />
 
     <!-- 篩選器 -->
     <div class="flex gap-4">
@@ -72,7 +92,7 @@ onMounted(() => {
 
     <!-- 日誌列表 -->
     <div data-testid="operation-log-list" class="space-y-2">
-      <div v-for="log in logs" :key="log.id" class="rounded-lg border border-gray-200 p-4">
+      <div v-for="log in filteredLogs" :key="log.id" class="rounded-lg border border-gray-200 p-4">
         <div class="flex items-center justify-between">
           <div class="flex-1">
             <div class="flex items-center gap-3">
@@ -87,7 +107,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-if="logs.length === 0" class="py-8 text-center text-gray-500">無操作記錄</div>
+      <div v-if="filteredLogs.length === 0" class="py-8 text-center text-gray-500">無操作記錄</div>
     </div>
 
     <!-- 分頁 -->

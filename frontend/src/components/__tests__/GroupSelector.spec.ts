@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { ref } from 'vue'
@@ -276,9 +276,20 @@ describe('GroupSelector', () => {
   })
 
   describe('搜尋功能', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
     it('應該能透過搜尋框過濾群組', async () => {
       const searchInput = wrapper.find('input[placeholder*="搜尋群組"]')
       await searchInput.setValue('技術')
+
+      // 等待 debounce 延遲
+      await vi.advanceTimersByTimeAsync(300)
 
       // 驗證 store 的 searchQuery 被更新
       expect(store.searchQuery).toBe('技術')

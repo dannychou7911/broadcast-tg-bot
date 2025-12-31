@@ -5,6 +5,8 @@ import { useBroadcastStore } from '@/stores/broadcast'
 import { MessageParseMode } from '@/types/models'
 import { markdownFormatters } from '@/utils/markdown'
 import MessagePreview from './MessagePreview.vue'
+import AttachmentUploader from './AttachmentUploader.vue'
+import type { Attachment } from '@/types/models'
 
 const props = defineProps<{
   disabled?: boolean
@@ -75,6 +77,24 @@ const parseMode = computed(() => {
   const mode = broadcastStore.parseMode
   return (mode.charAt(0).toUpperCase() + mode.slice(1)) as 'Plain' | 'Markdown' | 'HTML'
 })
+
+// 處理附件更新
+const handleAttachmentsUpdate = (newAttachments: unknown[]) => {
+  // 清除現有附件
+  while (broadcastStore.attachments.length > 0) {
+    broadcastStore.removeAttachment(0)
+  }
+
+  // 添加新附件
+  newAttachments.forEach((att) => {
+    broadcastStore.addAttachment(att as Attachment)
+  })
+}
+
+// 處理附件上傳錯誤
+const handleAttachmentError = (error: string) => {
+  console.error('附件上傳錯誤:', error)
+}
 </script>
 
 <template>
@@ -206,6 +226,16 @@ const parseMode = computed(() => {
         <p class="text-xs text-red-800">
           ⚠️ 訊息長度超過 Telegram 限制 ({{ maxChars }} 字元)，請縮短內容
         </p>
+      </div>
+
+      <!-- 附件上傳 -->
+      <div class="mt-4">
+        <AttachmentUploader
+          :max-size="45 * 1024 * 1024"
+          :max-files="10"
+          @update:attachments="handleAttachmentsUpdate"
+          @error="handleAttachmentError"
+        />
       </div>
     </div>
 

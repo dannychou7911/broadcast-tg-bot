@@ -11,7 +11,9 @@ import { useDraftsStore } from '@/stores/drafts'
 import { toast } from '@/components/ui/toast'
 import { useFormValidation } from '@/composables/useFormValidation'
 import { useAutoSave } from '@/composables/useAutoSave'
+import { useDuplicateDetection } from '@/composables/useDuplicateDetection'
 import { broadcastMessageSchema } from '@/schemas/validation'
+import DuplicateWarningDialog from '@/components/broadcast/DuplicateWarningDialog.vue'
 import type { SaveDraftDto } from '@/types/models'
 import { MessageParseMode } from '@/types/models'
 import { logger } from '@/utils/logger'
@@ -20,6 +22,14 @@ const route = useRoute()
 const broadcastStore = useBroadcastStore()
 const groupsStore = useGroupsStore()
 const draftsStore = useDraftsStore()
+
+// 重複發送檢測
+const duplicateDetection = useDuplicateDetection()
+const showDuplicateWarning = ref(false)
+const duplicateCheckResult = ref<{
+  timeAgo: number
+  overlappingGroups: string[]
+} | null>(null)
 
 // 表單驗證
 const { errors, setFieldValue, validate, resetForm } = useFormValidation(broadcastMessageSchema, {
@@ -80,23 +90,6 @@ watch(selectedGroupIds, (newGroupIds) => {
   setFieldValue('selectedGroupIds', newGroupIds)
   autoSave.triggerAutoSave()
 })
-
-// 監聽 broadcastStore 的內容變化，儲存到 localStorage
-watch(
-  () => [broadcastStore.message, broadcastStore.selectedGroupIds],
-  ([message, groupIds]) => {
-    // 只有當有內容時才儲存到 localStorage
-    if (message && groupIds.length > 0) {
-      draftsStore.saveUnsavedDraft({
-        title: message.slice(0, 50) + (message.length > 50 ? '...' : ''),
-        content: message,
-        parseMode: MessageParseMode.Markdown,
-        selectedGroupIds: groupIds,
-      })
-    }
-  },
-  { deep: true }
-)
 
 // 監聽 broadcastStore 的內容變化，儲存到 localStorage
 watch(
@@ -183,7 +176,7 @@ const handleGroupSelection = (groupIds: string[]) => {
   broadcastStore.setSelectedGroups(groupIds)
 }
 
-const handleSend = async () => {
+const handleSend = async (skipDuplicateCheck = false) => {
   // 驗證表單
   const { valid } = await validate()
 
@@ -197,6 +190,24 @@ const handleSend = async () => {
       })
     }
     return
+  }
+
+  // 檢查重複發送（除非已確認）
+  if (!skipDuplicateCheck) {
+    const duplicateResult = duplicateDetection.checkDuplicate(
+      broadcastStore.message,
+      broadcastStore.selectedGroupIds
+    )
+
+    if (duplicateResult.isDuplicate) {
+      duplicateCheckResult.value = {
+        timeAgo: duplicateResult.timeAgo,
+        overlappingGroups: duplicateResult.overlappingGroups,
+      }
+      showDuplicateWarning.value = true
+      logger.info('[BroadcastView] 顯示重複發送警告')
+      return
+    }
   }
 
   // 儲存群組數量（在清空前）
@@ -222,9 +233,25 @@ const handleSend = async () => {
       description: `已成功發送至 ${groupCount} 個群組`,
     })
 
+    // 添加到重複發送檢測記錄
+    duplicateDetection.addRecord(broadcastStore.message, broadcastStore.selectedGroupIds)
+
     // 清除未儲存草稿
     draftsStore.clearUnsavedDraft()
   }
+}
+
+// 確認重複發送
+const handleDuplicateConfirm = () => {
+  showDuplicateWarning.value = false
+  handleSend(true) // 跳過重複檢測
+}
+
+// 取消重複發送
+const handleDuplicateCancel = () => {
+  showDuplicateWarning.value = false
+  duplicateCheckResult.value = null
+  logger.info('[BroadcastView] 使用者取消重複發送')
 }
 
 const handleClear = () => {
@@ -293,5 +320,15 @@ const handleRetry = async (groupIds: string[]) => {
         @close="handleCloseProgress"
       />
     </div>
+
+    <!-- 重複發送警告對話框 -->
+    <DuplicateWarningDialog
+      :is-open="showDuplicateWarning"
+      :time-ago="duplicateCheckResult?.timeAgo || 0"
+      :overlapping-groups="duplicateCheckResult?.overlappingGroups || []"
+      :all-groups="groupsStore.groups"
+      @confirm="handleDuplicateConfirm"
+      @cancel="handleDuplicateCancel"
+    />
   </MainLayout>
 </template>

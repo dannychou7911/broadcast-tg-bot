@@ -3,6 +3,10 @@ import { computed } from 'vue'
 import { useGroupsStore } from '@/stores/groups'
 import { useAuthStore } from '@/stores/auth'
 import { UserRole } from '@/types/models'
+import SearchBar from '@/components/ui/SearchBar.vue'
+import VirtualGroupList from './VirtualGroupList.vue'
+
+const VIRTUAL_SCROLL_THRESHOLD = 100 // 超過 100 個群組時使用虛擬滾動
 
 const props = defineProps<{
   modelValue: string[]
@@ -70,6 +74,14 @@ const stats = computed(() => ({
   filtered: groupsStore.filteredGroups.length,
   selected: selectedIds.value.length,
 }))
+
+// 是否使用虛擬滾動
+const useVirtualScroll = computed(() => stats.value.filtered > VIRTUAL_SCROLL_THRESHOLD)
+
+// 取得分類名稱
+const getCategoryName = (categoryId: string) => {
+  return groupsStore.getCategoryById(categoryId)?.name || '未分類'
+}
 </script>
 
 <template>
@@ -90,27 +102,7 @@ const stats = computed(() => ({
     <!-- 搜尋與篩選 -->
     <div class="space-y-4 border-b border-gray-200 px-6 py-4">
       <!-- 搜尋框 -->
-      <div class="relative">
-        <input
-          v-model="groupsStore.searchQuery"
-          type="text"
-          placeholder="搜尋群組名稱..."
-          class="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-4 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-        />
-        <svg
-          class="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-          />
-        </svg>
-      </div>
+      <SearchBar v-model="groupsStore.searchQuery" placeholder="搜尋群組名稱..." />
 
       <!-- 分類篩選 -->
       <div v-if="accessibleCategories.length > 0" class="space-y-2">
@@ -214,6 +206,15 @@ const stats = computed(() => ({
       </div>
 
       <!-- 群組列表 -->
+      <div v-else-if="useVirtualScroll" class="h-full">
+        <VirtualGroupList
+          v-model="selectedIds"
+          :groups="groupsStore.filteredGroups"
+          :get-category-name="getCategoryName"
+        />
+      </div>
+
+      <!-- 群組列表（一般模式）-->
       <div v-else class="space-y-1">
         <label
           v-for="group in groupsStore.filteredGroups"
