@@ -2,11 +2,12 @@
   <div class="attachment-uploader space-y-4">
     <!-- 上傳區域 -->
     <div
-      class="upload-zone relative rounded-lg border-2 border-dashed transition-colors"
+      class="upload-zone relative cursor-pointer rounded-lg border-2 border-dashed transition-colors"
       :class="{
         'border-primary bg-primary/5': isDragOver,
         'border-gray-300 hover:border-gray-400': !isDragOver,
       }"
+      @click="openFileDialog"
       @dragover.prevent="handleDragOver"
       @dragleave.prevent="handleDragLeave"
       @drop.prevent="handleDrop"
@@ -22,16 +23,7 @@
 
       <div class="p-8 text-center">
         <Upload class="mx-auto h-12 w-12 text-gray-400" />
-        <p class="mt-2 text-sm text-gray-600">
-          拖曳檔案至此處，或
-          <button
-            type="button"
-            class="text-primary hover:underline focus:outline-none"
-            @click="openFileDialog"
-          >
-            點擊選擇檔案
-          </button>
-        </p>
+        <p class="mt-2 text-sm text-gray-600">拖曳檔案至此處，或點擊此區域選擇檔案</p>
         <p class="mt-1 text-xs text-gray-500">
           支援：圖片、影片、PDF（單檔最大 {{ (maxSize / 1024 / 1024).toFixed(0) }}MB，最多
           {{ maxFiles }} 個檔案）
