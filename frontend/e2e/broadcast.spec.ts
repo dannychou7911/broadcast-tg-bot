@@ -19,7 +19,7 @@ test.describe('完整廣播流程測試', () => {
     await expect(page).toHaveURL(/.*dashboard/)
     await page.click('a[href="/broadcast"]')
     await expect(page).toHaveURL(/.*broadcast/)
-    await expect(page.locator('h2')).toContainText('廣播發送')
+    await expect(page.locator('h1#broadcast-title')).toContainText('廣播發送')
 
     // 4. 等待群組載入完成 (等待非載入狀態)
     await page.waitForSelector('[data-testid="group-selector"]', {

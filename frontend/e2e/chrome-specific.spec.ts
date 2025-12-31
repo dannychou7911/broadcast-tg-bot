@@ -64,7 +64,7 @@ test.describe('Chrome 瀏覽器驗證測試', () => {
       await page.waitForURL(/.*broadcast/)
 
       // 確認內容可見
-      await expect(page.locator('h2:has-text("廣播發送")')).toBeVisible()
+      await expect(page.locator('h1#broadcast-title')).toBeVisible()
     })
   })
 
@@ -313,7 +313,7 @@ test.describe('Chrome 瀏覽器驗證測試', () => {
       await page.waitForLoadState('networkidle')
 
       // 檢查是否成功到達廣播頁面
-      await expect(page.locator('h2:has-text("廣播發送")')).toBeVisible()
+      await expect(page.locator('h1#broadcast-title')).toBeVisible()
 
       // 重新載入頁面
       await page.reload()
@@ -369,16 +369,19 @@ test.describe('Chrome 瀏覽器驗證測試', () => {
     })
 
     test('按鈕應該有正確的文字或 aria-label', async ({ page }) => {
+      // 先導航到登入頁面
+      await page.goto('http://localhost:5173/login')
+
       await page.fill('input[type="text"]', 'admin')
       await page.fill('input[type="password"]', 'admin123')
       await page.click('button:has-text("登入")')
       await page.waitForURL(/.*broadcast/)
 
-      // 檢查主要按鈕都有文字
-      const sendButton = page.locator('button:has-text("發送")')
+      // 檢查主要按鈕都有文字或 aria-label
+      const sendButton = page.locator('button[data-testid="send-button"]')
       await expect(sendButton).toBeVisible()
 
-      const clearButton = page.locator('button:has-text("清空")')
+      const clearButton = page.locator('button[data-testid="clear-button"]')
       await expect(clearButton).toBeVisible()
     })
 

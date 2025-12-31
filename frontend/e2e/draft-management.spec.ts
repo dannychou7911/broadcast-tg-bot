@@ -21,7 +21,7 @@ test.describe('草稿管理完整流程測試', () => {
 
   test('應該完成草稿的建立、儲存、載入和刪除流程', async ({ page }) => {
     // 1. 撰寫訊息
-    await expect(page.locator('h2')).toContainText('廣播發送')
+    await expect(page.locator('h1#broadcast-title')).toContainText('廣播發送')
 
     // 等待群組載入完成
     await page.waitForSelector('input[type="checkbox"]', {
@@ -348,7 +348,7 @@ test.describe('草稿管理錯誤處理', () => {
 
   test('發送訊息後，草稿應該出現在已發送分頁', async ({ page }) => {
     // 1. 建立草稿：選擇群組
-    await expect(page.locator('h2')).toContainText('廣播發送')
+    await expect(page.locator('h1#broadcast-title')).toContainText('廣播發送')
 
     await page.waitForSelector('input[type="checkbox"]', {
       state: 'visible',

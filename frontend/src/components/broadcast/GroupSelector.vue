@@ -87,12 +87,14 @@ const getCategoryName = (categoryId: string) => {
 <template>
   <div
     data-testid="group-selector"
+    role="region"
+    aria-label="群組選擇"
     class="flex h-full flex-col rounded-lg bg-white shadow-sm ring-1 ring-gray-200"
   >
     <!-- 標題欄 -->
     <div class="border-b border-gray-200 px-6 py-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-gray-900">選擇群組</h3>
+        <h2 class="text-lg font-semibold text-gray-900">選擇群組</h2>
         <div data-testid="group-stats" class="text-sm text-gray-500">
           {{ stats.selected }}/{{ stats.filtered }} 已選
         </div>
@@ -106,7 +108,7 @@ const getCategoryName = (categoryId: string) => {
 
       <!-- 分類篩選 -->
       <div v-if="accessibleCategories.length > 0" class="space-y-2">
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="分類篩選">
           <button
             v-for="category in accessibleCategories"
             :key="category.id"
@@ -116,6 +118,8 @@ const getCategoryName = (categoryId: string) => {
                 ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
             ]"
+            :aria-pressed="groupsStore.selectedCategoryIds.includes(category.id)"
+            :aria-label="`篩選 ${category.name} 分類`"
             @click="toggleCategory(category.id)"
           >
             {{ category.name }}
@@ -148,14 +152,23 @@ const getCategoryName = (categoryId: string) => {
       </div>
 
       <!-- 快速操作 -->
-      <div class="flex items-center justify-between text-xs">
+      <div
+        class="flex items-center justify-between text-xs"
+        role="toolbar"
+        aria-label="群組選擇工具列"
+      >
         <div class="flex gap-2">
-          <button class="text-indigo-600 hover:text-indigo-700 hover:underline" @click="selectAll">
-            全選
-          </button>
-          <span class="text-gray-300">|</span>
           <button
             class="text-indigo-600 hover:text-indigo-700 hover:underline"
+            aria-label="全選所有群組"
+            @click="selectAll"
+          >
+            全選
+          </button>
+          <span class="text-gray-300" aria-hidden="true">|</span>
+          <button
+            class="text-indigo-600 hover:text-indigo-700 hover:underline"
+            aria-label="取消選擇所有群組"
             @click="deselectAll"
           >
             取消全選
@@ -215,16 +228,18 @@ const getCategoryName = (categoryId: string) => {
       </div>
 
       <!-- 群組列表（一般模式）-->
-      <div v-else class="space-y-1">
+      <div v-else class="space-y-1" role="list" aria-label="群組列表">
         <label
           v-for="group in groupsStore.filteredGroups"
           :key="group.id"
           class="flex cursor-pointer items-center gap-3 rounded-lg p-3 transition-colors hover:bg-gray-50"
+          role="listitem"
         >
           <input
             v-model="selectedIds"
             type="checkbox"
             :value="group.id"
+            :aria-label="`選擇 ${group.name} 群組`"
             class="h-4 w-4 rounded border-gray-300 text-indigo-600 transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
           />
           <div class="flex-1 min-w-0">
@@ -233,6 +248,7 @@ const getCategoryName = (categoryId: string) => {
               <span
                 v-if="group.categoryIds.length > 0"
                 class="inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600"
+                aria-label="分類"
               >
                 {{ groupsStore.getCategoryById(group.categoryIds[0] || '')?.name || '未分類' }}
               </span>

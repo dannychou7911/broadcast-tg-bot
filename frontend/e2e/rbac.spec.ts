@@ -31,7 +31,7 @@ test.describe('基於角色的存取控制 (RBAC)', () => {
     // 確認可以存取廣播頁面
     await page.click('a[href="/broadcast"]')
     await expect(page).toHaveURL(/.*broadcast/)
-    await expect(page.locator('h2:has-text("廣播")')).toBeVisible()
+    await expect(page.locator('h1#broadcast-title')).toBeVisible()
 
     // 確認可以存取群組管理
     await page.click('a[href*="groups"], button:has-text("群組")')

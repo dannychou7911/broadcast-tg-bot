@@ -102,15 +102,18 @@ const handleAttachmentError = (error: string) => {
     <!-- 標題欄 -->
     <div class="border-b border-gray-200 px-6 py-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-gray-900">訊息內容</h3>
+        <h2 class="text-lg font-semibold text-gray-900">訊息內容</h2>
         <div class="flex items-center gap-2">
           <span
+            id="char-count"
             class="text-xs font-medium"
             :class="{
               'text-gray-500': charWarning === 'normal',
               'text-amber-600': charWarning === 'warning',
               'text-red-600': charWarning === 'error',
             }"
+            aria-label="字數統計"
+            aria-live="polite"
           >
             {{ charCount }}/{{ maxChars }}
           </span>
@@ -120,47 +123,52 @@ const handleAttachmentError = (error: string) => {
 
     <!-- 格式工具列 -->
     <div class="border-b border-gray-200 px-6 py-3">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-medium text-gray-700">訊息格式：</span>
-          <div class="flex gap-1">
-            <button
-              v-for="btn in formatButtons"
-              :key="btn.mode"
-              class="rounded-md px-3 py-1.5 text-xs font-medium transition-all"
-              :class="[
-                broadcastStore.parseMode === btn.mode
-                  ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-              ]"
-              :disabled="props.disabled"
-              @click="broadcastStore.setParseMode(btn.mode)"
+      <fieldset>
+        <legend class="text-xs font-medium text-gray-700">訊息格式：</legend>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="flex gap-1" role="group" aria-label="訊息格式選擇">
+              <button
+                v-for="btn in formatButtons"
+                :key="btn.mode"
+                class="rounded-md px-3 py-1.5 text-xs font-medium transition-all"
+                :class="[
+                  broadcastStore.parseMode === btn.mode
+                    ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
+                ]"
+                :aria-pressed="broadcastStore.parseMode === btn.mode"
+                :aria-label="`訊息格式 ${btn.label}`"
+                :disabled="props.disabled"
+                @click="broadcastStore.setParseMode(btn.mode)"
+              >
+                <span class="mr-1">{{ btn.icon }}</span>
+                {{ btn.label }}
+              </button>
+            </div>
+          </div>
+
+          <!-- 格式說明 -->
+          <div
+            v-if="broadcastStore.parseMode !== MessageParseMode.Plain"
+            class="text-xs text-gray-500"
+          >
+            <a
+              :href="
+                broadcastStore.parseMode === MessageParseMode.Markdown
+                  ? 'https://core.telegram.org/bots/api#markdownv2-style'
+                  : 'https://core.telegram.org/bots/api#html-style'
+              "
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-indigo-600 hover:underline"
+              aria-label="在新分頁打開格式說明"
             >
-              <span class="mr-1">{{ btn.icon }}</span>
-              {{ btn.label }}
-            </button>
+              查看格式說明 ↗
+            </a>
           </div>
         </div>
-
-        <!-- 格式說明 -->
-        <div
-          v-if="broadcastStore.parseMode !== MessageParseMode.Plain"
-          class="text-xs text-gray-500"
-        >
-          <a
-            :href="
-              broadcastStore.parseMode === MessageParseMode.Markdown
-                ? 'https://core.telegram.org/bots/api#markdownv2-style'
-                : 'https://core.telegram.org/bots/api#html-style'
-            "
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-indigo-600 hover:underline"
-          >
-            查看格式說明 ↗
-          </a>
-        </div>
-      </div>
+      </fieldset>
     </div>
 
     <!-- Markdown 工具列 (僅在 Markdown 模式下顯示) -->
@@ -168,13 +176,14 @@ const handleAttachmentError = (error: string) => {
       v-if="broadcastStore.parseMode === MessageParseMode.Markdown"
       class="border-b border-gray-200 bg-gray-50 px-6 py-3"
     >
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Markdown 格式工具">
         <span class="text-xs font-medium text-gray-700">格式工具：</span>
         <div class="flex flex-wrap gap-1">
           <button
             v-for="tool in markdownTools"
             :key="tool.name"
             :title="`${tool.label} (${tool.shortcut})`"
+            :aria-label="`${tool.label} ${tool.shortcut}`"
             class="flex items-center gap-1 rounded-md bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-gray-300 transition-all hover:bg-gray-100 hover:ring-gray-400 disabled:cursor-not-allowed disabled:opacity-50"
             :disabled="props.disabled"
             @click="applyMarkdown(tool.name)"
@@ -193,6 +202,9 @@ const handleAttachmentError = (error: string) => {
         v-model="broadcastStore.message"
         rows="12"
         placeholder="輸入訊息內容..."
+        aria-label="訊息內容"
+        aria-describedby="char-count"
+        :aria-invalid="charWarning === 'error'"
         :disabled="props.disabled"
         class="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 text-sm placeholder-gray-400 transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500"
         :class="{
@@ -204,7 +216,7 @@ const handleAttachmentError = (error: string) => {
 
       <!-- 格式提示 -->
       <div v-if="broadcastStore.parseMode !== MessageParseMode.Plain" class="mt-3">
-        <div class="rounded-lg bg-blue-50 p-3">
+        <div class="rounded-lg bg-blue-50 p-3" role="complementary" aria-label="快速提示">
           <p class="mb-2 text-xs font-medium text-blue-900">快速提示：</p>
           <div class="space-y-1 text-xs text-blue-700">
             <div v-if="broadcastStore.parseMode === MessageParseMode.Markdown">
@@ -222,7 +234,7 @@ const handleAttachmentError = (error: string) => {
       </div>
 
       <!-- 字數超出警告 -->
-      <div v-if="charWarning === 'error'" class="mt-3 rounded-lg bg-red-50 p-3">
+      <div v-if="charWarning === 'error'" class="mt-3 rounded-lg bg-red-50 p-3" role="alert">
         <p class="text-xs text-red-800">
           ⚠️ 訊息長度超過 Telegram 限制 ({{ maxChars }} 字元)，請縮短內容
         </p>
@@ -248,6 +260,7 @@ const handleAttachmentError = (error: string) => {
     <div class="border-t border-gray-200 px-6 py-4">
       <div class="flex gap-3">
         <button
+          data-testid="send-button"
           :disabled="!broadcastStore.canSend || props.disabled"
           class="flex-1 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-all hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           @click="emit('send')"
@@ -271,6 +284,7 @@ const handleAttachmentError = (error: string) => {
           </span>
         </button>
         <button
+          data-testid="clear-button"
           :disabled="props.disabled"
           class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           @click="emit('clear')"

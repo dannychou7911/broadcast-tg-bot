@@ -284,14 +284,21 @@ const handleRetry = async (groupIds: string[]) => {
 
 <template>
   <MainLayout>
-    <div class="space-y-6">
+    <main role="main" class="space-y-6">
       <!-- 頁面標題 -->
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-2xl font-bold text-gray-900">廣播發送</h2>
-          <p class="mt-1 text-sm text-gray-500">選擇群組並編輯訊息內容，一鍵發送廣播</p>
+          <h1 id="broadcast-title" class="text-2xl font-bold text-gray-900">廣播發送</h1>
+          <p class="mt-1 text-sm text-gray-500" id="broadcast-description">
+            選擇群組並編輯訊息內容，一鍵發送廣播
+          </p>
         </div>
-        <div data-testid="selected-groups-count" class="flex items-center gap-2 text-sm">
+        <div
+          data-testid="selected-groups-count"
+          class="flex items-center gap-2 text-sm"
+          aria-live="polite"
+          aria-label="已選擇群組統計"
+        >
           <span class="text-gray-500">已選擇</span>
           <span class="rounded-full bg-indigo-100 px-3 py-1 font-semibold text-indigo-700">
             {{ broadcastStore.selectedGroupCount }}
@@ -319,7 +326,7 @@ const handleRetry = async (groupIds: string[]) => {
         @retry="handleRetry"
         @close="handleCloseProgress"
       />
-    </div>
+    </main>
 
     <!-- 重複發送警告對話框 -->
     <DuplicateWarningDialog
